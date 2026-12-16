@@ -1,0 +1,1745 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Metal Factory MX" />
+  <title>Metal Factory MX — Calculador de Cerchas y Armaduras</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+
+  <!-- jsPDF & AutoTable para generación vectorial directa de PDF profesional -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            steel: {
+              950: '#070b14',
+              900: '#0f172a',
+              800: '#1e293b',
+              700: '#334155',
+            },
+            industrial: {
+              amber: '#f59e0b',
+              sky: '#0284c7',
+              cyan: '#38bdf8',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Estilos base industriales y optimización táctil para Android */
+    body {
+      background-color: #f1f5f9;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .blueprint-bg {
+      background-color: #0b1324;
+      background-image:
+        linear-gradient(to right, rgba(56, 189, 248, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.08) 1px, transparent 1px),
+        linear-gradient(to right, rgba(56, 189, 248, 0.16) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.16) 1px, transparent 1px);
+      background-size: 20px 20px, 20px 20px, 100px 100px, 100px 100px;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #e2e8f0;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 3px;
+    }
+    input[type="number"]::-webkit-inner-spin-button {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased">
+
+  <!-- Notificación Toast Flotante (Reemplaza alert/confirm) -->
+  <div id="toast-container" class="fixed bottom-20 md:bottom-6 right-4 left-4 md:left-auto z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Modal de Proyectos Guardados / Instalación Android -->
+  <div id="modal-backdrop" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+    <div id="modal-box" class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-200 animate-fade-in">
+      <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+          <h3 id="modal-title" class="font-bold text-base tracking-wide uppercase">Modal</h3>
+        </div>
+        <button onclick="closeModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="modal-content" class="p-5 max-h-[75vh] overflow-y-auto text-sm text-slate-700"></div>
+    </div>
+  </div>
+
+  <!-- CABECERA INDUSTRIAL METAL FACTORY MX -->
+  <header class="bg-slate-900 text-white border-b-2 border-amber-500 sticky top-0 z-30 shadow-lg">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Identidad de Marca -->
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center shadow-inner shrink-0 border border-amber-300/40">
+          <!-- Icono SVG Cercha Estructural -->
+          <svg class="w-7 h-7 text-slate-950" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M2 24H30M2 24L16 8L30 24M16 8V24M9 16V24M23 16V24M9 24L16 16M23 24L16 16" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white leading-none">
+              METAL FACTORY <span class="text-amber-400">MX</span>
+            </h1>
+            <span class="hidden sm:inline-block text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-slate-800 text-sky-400 border border-slate-700">
+              INGENIERÍA v2.4
+            </span>
+          </div>
+          <p class="text-xs text-slate-400 mt-0.5">Calculador Estructural de Cerchas y Armaduras</p>
+        </div>
+      </div>
+
+      <!-- Acciones Rápidas de Cabecera -->
+      <div class="flex items-center gap-2">
+        <button onclick="openSavedProjectsModal()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5 border border-slate-700 transition active:scale-95" title="Proyectos Guardados">
+          <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/></svg>
+          <span class="hidden sm:inline">Proyectos</span>
+        </button>
+
+        <button onclick="saveCurrentProject()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5 border border-slate-700 transition active:scale-95" title="Guardar Proyecto">
+          <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
+          <span class="hidden sm:inline">Guardar</span>
+        </button>
+
+        <button id="btn-install-app" onclick="handleInstallClick()" class="px-3 py-2 rounded-xl bg-sky-600/20 hover:bg-sky-600/30 text-sky-300 text-xs font-semibold flex items-center gap-1.5 border border-sky-500/40 transition active:scale-95" title="Instalar en Android">
+          <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+          <span>App Android</span>
+        </button>
+
+        <button onclick="generatePDF()" class="hidden md:flex px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold items-center gap-2 shadow-md transition active:scale-95">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          <span>Descargar Ficha Técnica PDF</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Barra de Pestañas Móvil (Solo visible en pantallas < lg) -->
+    <div class="lg:hidden grid grid-cols-3 bg-slate-950 border-t border-slate-800 text-xs font-semibold">
+      <button onclick="switchMobileTab('inputs')" id="tab-inputs" class="py-2.5 px-2 flex items-center justify-center gap-1.5 border-b-2 border-amber-400 text-amber-400 bg-slate-900/60">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+        <span>1. Parámetros</span>
+      </button>
+      <button onclick="switchMobileTab('blueprint')" id="tab-blueprint" class="py-2.5 px-2 flex items-center justify-center gap-1.5 border-b-2 border-transparent text-slate-400 hover:text-slate-200">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7"/></svg>
+        <span>2. Plano & Análisis</span>
+      </button>
+      <button onclick="switchMobileTab('bom')" id="tab-bom" class="py-2.5 px-2 flex items-center justify-center gap-1.5 border-b-2 border-transparent text-slate-400 hover:text-slate-200">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+        <span>3. Cortes & Costo</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL (Grid Responsivo Desktop + Pestañas Móvil) -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 pb-24 md:pb-10 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+    <!-- COLUMNA IZQUIERDA: PANEL DE PARÁMETROS DE ENTRADA (5 columnas en desktop) -->
+    <section id="panel-inputs" class="lg:col-span-5 space-y-4">
+
+      <!-- Tarjeta 1: Identificación del Proyecto -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="bg-slate-800 text-white px-4 py-2.5 flex items-center justify-between">
+          <h2 class="text-xs font-bold uppercase tracking-wider flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+            Datos del Proyecto
+          </h2>
+          <button onclick="resetDefaults()" class="text-[11px] text-slate-300 hover:text-amber-300 underline">Restablecer</button>
+        </div>
+        <div class="p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Nombre del Proyecto</label>
+            <input type="text" id="projectName" value="Techumbre Nave Industrial 12m" oninput="recalculate()"
+              class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Cliente / Obra</label>
+            <input type="text" id="clientName" value="Cliente General" oninput="recalculate()"
+              class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Tarjeta 2: Geometría de la Cercha -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="bg-slate-800 text-white px-4 py-2.5 flex items-center justify-between">
+          <h2 class="text-xs font-bold uppercase tracking-wider flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+            Geometría y Dimensiones
+          </h2>
+          <span id="badge-slope" class="text-[11px] font-mono bg-slate-700 text-sky-300 px-2 py-0.5 rounded">Pendiente: 0.0°</span>
+        </div>
+
+        <div class="p-4 space-y-3.5">
+          <!-- Selector de Tipo de Cercha -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Configuración Estructural</label>
+            <select id="trussType" onchange="onTrussTypeChange()"
+              class="w-full px-3 py-2.5 text-sm font-semibold bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-500 outline-none">
+              <option value="flat_pratt">Plana / Recta — Tipo Pratt (Montantes + Diagonales)</option>
+              <option value="flat_warren">Plana / Recta — Tipo Warren (Triangulación Alterna)</option>
+              <option value="gable_pratt" selected>A Dos Aguas (Triangular) — Tipo Pratt</option>
+              <option value="gable_fink">A Dos Aguas (Triangular) — Tipo Fink / Howe</option>
+              <option value="mono_slope">Mono-Pendiente Inclinada (1 Agua)</option>
+            </select>
+          </div>
+
+          <!-- Claro L y Peralte h -->
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Claro Libre L (m)</label>
+              <div class="relative">
+                <input type="number" id="spanL" value="12.00" step="0.10" min="2" max="45" oninput="recalculate()"
+                  class="w-full pl-3 pr-8 py-2 text-sm font-mono font-bold bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-500 outline-none" />
+                <span class="absolute right-3 top-2.5 text-xs font-mono text-slate-400">m</span>
+              </div>
+            </div>
+            <div>
+              <label id="label-heightH" class="block text-xs font-semibold text-slate-600 mb-1">Peralte / Cumbrera h (m)</label>
+              <div class="relative">
+                <input type="number" id="heightH" value="1.20" step="0.05" min="0.20" max="8" oninput="recalculate()"
+                  class="w-full pl-3 pr-8 py-2 text-sm font-mono font-bold bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-500 outline-none" />
+                <span class="absolute right-3 top-2.5 text-xs font-mono text-slate-400">m</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Altura menor (Solo visible en Mono-Pendiente) -->
+          <div id="mono-h1-container" class="hidden bg-sky-50/70 p-3 rounded-xl border border-sky-200">
+            <div class="grid grid-cols-2 gap-3 items-center">
+              <div>
+                <label class="block text-xs font-semibold text-sky-900 mb-1">Peralte Apoyo Bajo h₁ (m)</label>
+                <input type="number" id="heightH1" value="0.50" step="0.05" min="0.15" max="5" oninput="recalculate()"
+                  class="w-full px-3 py-2 text-sm font-mono font-bold bg-white border border-sky-300 rounded-xl focus:ring-2 focus:ring-sky-500 outline-none" />
+              </div>
+              <div class="text-xs text-sky-800 leading-snug">
+                <strong>Nota:</strong> El campo superior <span class="font-mono">h</span> actúa como altura en el apoyo alto (<span class="font-mono">h₂</span>).
+              </div>
+            </div>
+          </div>
+
+          <!-- Número de Paneles + Botón Auto 45° -->
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-xs font-semibold text-slate-600">Número de Paneles / Divisiones</label>
+              <button type="button" onclick="autoOptimalPanels()"
+                class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 transition active:scale-95">
+                ⚡ Auto ~45°
+              </button>
+            </div>
+            <div class="grid grid-cols-3 gap-2 items-center">
+              <input type="number" id="numPanels" value="10" step="1" min="2" max="40" oninput="recalculate()"
+                class="col-span-1 px-3 py-2 text-sm font-mono font-bold bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-500 outline-none" />
+              <div class="col-span-2 text-xs text-slate-500 bg-slate-100 px-3 py-2 rounded-xl font-mono">
+                Módulo: <strong id="module-width-preview" class="text-slate-800">1.20 m</strong> | Áng: <strong id="diag-angle-preview" class="text-sky-700">45.0°</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cantidad de Cerchas y Separación -->
+          <div class="grid grid-cols-2 gap-3 pt-1 border-t border-slate-100">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Cantidad de Cerchas</label>
+              <input type="number" id="qtyTrusses" value="4" step="1" min="1" max="100" oninput="recalculate()"
+                class="w-full px-3 py-2 text-sm font-mono font-bold bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-500 outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Separación entre Ejes (m)</label>
+              <div class="relative">
+                <input type="number" id="spacingM" value="5.00" step="0.25" min="1" max="15" oninput="recalculate()"
+                  class="w-full pl-3 pr-8 py-2 text-sm font-mono font-bold bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-500 outline-none" />
+                <span class="absolute right-3 top-2.5 text-xs font-mono text-slate-400">m</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tarjeta 3: Selección de Perfiles y Costos -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="bg-slate-800 text-white px-4 py-2.5 flex items-center justify-between">
+          <h2 class="text-xs font-bold uppercase tracking-wider flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            Perfiles Comerciales y Costos
+          </h2>
+          <span class="text-[11px] text-slate-300">Tramo: 6.00 m</span>
+        </div>
+
+        <div class="p-4 space-y-3.5">
+          <!-- Cuerda Superior -->
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-bold text-slate-800">Cuerda Superior (Compresión)</label>
+              <span id="weight-top" class="text-[11px] font-mono text-slate-500">5.45 kg/m</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <select id="profileTop" onchange="onProfileSelect('top')"
+                class="sm:col-span-2 px-2.5 py-2 text-xs font-semibold bg-white border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-sky-500"></select>
+              <div class="relative">
+                <span class="absolute left-2.5 top-2 text-xs text-slate-400">$</span>
+                <input type="number" id="priceTop" value="680" step="10" min="0" oninput="recalculate()"
+                  class="w-full pl-6 pr-2 py-2 text-xs font-mono font-bold bg-white border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-sky-500" title="Precio por tramo de 6.00 m" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Cuerda Inferior -->
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-bold text-slate-800">Cuerda Inferior (Tensión)</label>
+              <span id="weight-bot" class="text-[11px] font-mono text-slate-500">5.45 kg/m</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <select id="profileBot" onchange="onProfileSelect('bot')"
+                class="sm:col-span-2 px-2.5 py-2 text-xs font-semibold bg-white border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-sky-500"></select>
+              <div class="relative">
+                <span class="absolute left-2.5 top-2 text-xs text-slate-400">$</span>
+                <input type="number" id="priceBot" value="680" step="10" min="0" oninput="recalculate()"
+                  class="w-full pl-6 pr-2 py-2 text-xs font-mono font-bold bg-white border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-sky-500" title="Precio por tramo de 6.00 m" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Celosía (Montantes y Diagonales) -->
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-bold text-slate-800">Celosía (Montantes y Diagonales)</label>
+              <span id="weight-web" class="text-[11px] font-mono text-slate-500">4.31 kg/m</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <select id="profileWeb" onchange="onProfileSelect('web')"
+                class="sm:col-span-2 px-2.5 py-2 text-xs font-semibold bg-white border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-sky-500"></select>
+              <div class="relative">
+                <span class="absolute left-2.5 top-2 text-xs text-slate-400">$</span>
+                <input type="number" id="priceWeb" value="540" step="10" min="0" oninput="recalculate()"
+                  class="w-full pl-6 pr-2 py-2 text-xs font-mono font-bold bg-white border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-sky-500" title="Precio por tramo de 6.00 m" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Porcentaje de Merma y Factor Fabricación -->
+          <div class="grid grid-cols-2 gap-3 pt-1">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Merma de Cortes (%)</label>
+              <div class="relative">
+                <input type="number" id="wastePct" value="10" step="1" min="0" max="40" oninput="recalculate()"
+                  class="w-full pl-3 pr-7 py-2 text-sm font-mono font-bold bg-slate-50 border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-sky-500" />
+                <span class="absolute right-3 top-2.5 text-xs font-mono text-slate-400">%</span>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Consumibles / Habilitado ($)</label>
+              <div class="relative">
+                <span class="absolute left-3 top-2.5 text-xs font-mono text-slate-400">$</span>
+                <input type="number" id="extraCost" value="1200" step="100" min="0" oninput="recalculate()"
+                  class="w-full pl-7 pr-3 py-2 text-sm font-mono font-bold bg-slate-50 border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-sky-500" title="Soldadura, discos, pintura y placas" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COLUMNA DERECHA: PLANO VECTORIAL, ANÁLISIS ESTRUCTURAL Y BOM (7 columnas en desktop) -->
+    <div class="lg:col-span-7 space-y-5">
+
+      <!-- SECCIÓN PLANO Y SEMÁFORO ESTRUCTURAL -->
+      <section id="panel-blueprint" class="space-y-4">
+
+        <!-- Semáforo Estructural + KPIs Rápidos -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <!-- Indicador L/h -->
+          <div id="card-slenderness" class="bg-white rounded-2xl p-3.5 shadow-sm border-l-4 border-emerald-500 border-t border-r border-b border-slate-200">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase text-slate-500">Esbeltez (L / h)</span>
+              <span id="badge-status" class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">ÓPTIMO</span>
+            </div>
+            <div class="mt-1 flex items-baseline gap-2">
+              <span id="kpi-lh" class="text-2xl font-extrabold font-mono text-slate-900">10.0</span>
+              <span class="text-xs text-slate-500">relación</span>
+            </div>
+            <p id="kpi-lh-desc" class="text-[11px] text-slate-600 mt-1 leading-tight">Rigidez adecuada (L/h ≤ 12).</p>
+          </div>
+
+          <!-- Contraflecha Recomendada -->
+          <div class="bg-white rounded-2xl p-3.5 shadow-sm border-l-4 border-sky-500 border-t border-r border-b border-slate-200">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase text-slate-500">Contraflecha Taller</span>
+              <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200" id="camber-ratio">L/300</span>
+            </div>
+            <div class="mt-1 flex items-baseline gap-2">
+              <span id="kpi-camber" class="text-2xl font-extrabold font-mono text-sky-700">4.0 cm</span>
+              <span class="text-xs text-slate-500">al centro</span>
+            </div>
+            <p class="text-[11px] text-slate-600 mt-1 leading-tight">Dar curvatura ascendente al puntear.</p>
+          </div>
+
+          <!-- Área Cubierta y Peso Total -->
+          <div class="bg-white rounded-2xl p-3.5 shadow-sm border-l-4 border-amber-500 border-t border-r border-b border-slate-200">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase text-slate-500">Peso Acero Total</span>
+              <span id="kpi-area" class="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">180 m²</span>
+            </div>
+            <div class="mt-1 flex items-baseline gap-2">
+              <span id="kpi-weight" class="text-2xl font-extrabold font-mono text-slate-900">642 kg</span>
+              <span class="text-xs text-slate-500" id="kpi-weight-unit">(160 kg/c.u.)</span>
+            </div>
+            <p class="text-[11px] text-slate-600 mt-1 leading-tight">Incluye tramos completos con merma.</p>
+          </div>
+        </div>
+
+        <!-- Plano Vectorial SVG Dinámico -->
+        <div class="bg-slate-900 rounded-2xl shadow-md border border-slate-800 overflow-hidden">
+          <div class="px-4 py-2.5 bg-slate-950 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-200">Plano de Elevación y Cotas Técnicas</h3>
+            </div>
+            <div class="flex items-center gap-3 text-[11px] font-mono text-slate-400">
+              <span class="flex items-center gap-1"><i class="inline-block w-2.5 h-1 bg-amber-400"></i> Cuerdas</span>
+              <span class="flex items-center gap-1"><i class="inline-block w-2.5 h-1 bg-sky-400"></i> Celosía</span>
+              <span class="flex items-center gap-1"><i class="inline-block w-2.5 h-0.5 border-b border-dashed border-emerald-400"></i> Contraflecha</span>
+            </div>
+          </div>
+
+          <!-- Contenedor SVG Blueprint -->
+          <div class="blueprint-bg p-2 sm:p-4 flex items-center justify-center">
+            <svg id="truss-svg" viewBox="0 0 860 360" class="w-full h-auto max-h-[340px] select-none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Renderizado dinámico vía JS -->
+            </svg>
+          </div>
+
+          <!-- Nota Técnica Estructural -->
+          <div id="structural-advice-bar" class="px-4 py-2.5 bg-slate-800/90 border-t border-slate-700 text-xs text-slate-300 flex items-start gap-2">
+            <svg class="w-4 h-4 text-amber-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <span id="structural-advice-text">Verifica que los nudos de celosía coincidan con las correas (polines) superiores para evitar flexión local en la cuerda superior.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECCIÓN DESPIECE DE CORTES Y LISTA DE COMPRA (BOM) -->
+      <section id="panel-bom" class="space-y-4">
+
+        <!-- Tabla 1: Despiece Exacto de Cortes por Cercha -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-slate-800 text-white px-4 py-2.5 flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+              Tabla de Despiece y Cortes (Por 1 Cercha)
+            </h3>
+            <span id="total-pieces-badge" class="text-[11px] font-mono bg-slate-700 text-amber-300 px-2 py-0.5 rounded">0 piezas</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-100 text-slate-600 border-b border-slate-200 uppercase text-[10px] font-bold">
+                  <th class="py-2.5 px-3">Elemento</th>
+                  <th class="py-2.5 px-3">Perfil</th>
+                  <th class="py-2.5 px-2 text-center">Cant.</th>
+                  <th class="py-2.5 px-3 text-right">Largo Corte</th>
+                  <th class="py-2.5 px-2 text-center">Áng. Corte</th>
+                  <th class="py-2.5 px-3 text-right">Total ML</th>
+                </tr>
+              </thead>
+              <tbody id="cutlist-tbody" class="divide-y divide-slate-100 font-mono text-slate-700">
+                <!-- Filas dinámicas -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Tabla 2: Resumen de Compra Comercial (Tramos 6.00 m) y Presupuesto -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-slate-800 text-white px-4 py-2.5 flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              Lista de Compra (Tramos 6.00 m) y Presupuesto
+            </h3>
+            <span id="bom-qty-label" class="text-[11px] font-mono text-emerald-300">Para 4 cerchas</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-100 text-slate-600 border-b border-slate-200 uppercase text-[10px] font-bold">
+                  <th class="py-2.5 px-3">Grupo / Perfil</th>
+                  <th class="py-2.5 px-2 text-right">Neto (m)</th>
+                  <th class="py-2.5 px-2 text-right">+Merma</th>
+                  <th class="py-2.5 px-2 text-center bg-amber-50 text-amber-900">Tramos 6m</th>
+                  <th class="py-2.5 px-2 text-right">Peso (kg)</th>
+                  <th class="py-2.5 px-3 text-right">Subtotal</th>
+                </tr>
+              </thead>
+              <tbody id="bom-tbody" class="divide-y divide-slate-100 font-mono text-slate-700">
+                <!-- Filas dinámicas -->
+              </tbody>
+              <tfoot>
+                <tr class="bg-slate-900 text-white font-bold">
+                  <td colspan="3" class="py-3 px-3 text-right uppercase text-[11px] tracking-wide">Total Proyecto Estimado:</td>
+                  <td id="bom-total-bars" class="py-3 px-2 text-center font-mono text-amber-400">0 pzas</td>
+                  <td id="bom-total-weight" class="py-3 px-2 text-right font-mono text-slate-200">0 kg</td>
+                  <td id="bom-total-cost" class="py-3 px-3 text-right font-mono text-base text-emerald-400">$0.00</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+          <div class="px-4 py-2.5 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+            <span>Costo unitario por cercha: <strong id="cost-per-truss" class="font-mono text-slate-900">$0.00 MXN</strong></span>
+            <span>Costo por m² cubierto: <strong id="cost-per-sqm" class="font-mono text-slate-900">$0.00 MXN/m²</strong></span>
+          </div>
+        </div>
+
+        <!-- Botón Grande de Exportación PDF (Visible en todos los dispositivos) -->
+        <button onclick="generatePDF()"
+          class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-extrabold text-sm shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2.5 transition transform active:scale-[0.99]">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.3" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          <span>DESCARGAR FICHA TÉCNICA Y PRESUPUESTO EN PDF</span>
+        </button>
+
+      </section>
+    </div>
+  </main>
+
+  <!-- BARRA FLOTANTE INFERIOR PARA MÓVILES ANDROID -->
+  <div class="md:hidden fixed bottom-0 inset-x-0 bg-slate-900/95 backdrop-blur border-t border-slate-800 px-3 py-2.5 z-30 flex items-center justify-between gap-3">
+    <div class="leading-tight">
+      <div class="text-[10px] uppercase text-slate-400 font-semibold">Total (<span id="mobile-bar-trusses">4</span> cerchas)</div>
+      <div id="mobile-bar-cost" class="text-sm font-extrabold font-mono text-emerald-400">$0.00 MXN</div>
+    </div>
+    <button onclick="generatePDF()"
+      class="px-4 py-2.5 rounded-xl bg-amber-500 active:bg-amber-400 text-slate-950 font-extrabold text-xs flex items-center gap-1.5 shadow-md">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+      <span>Generar PDF</span>
+    </button>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. BASE DE DATOS DE PERFILES COMERCIALES EN MÉXICO (Pesos reales kg/m)
+    // =========================================================================
+    const STEEL_PROFILES = [
+      { id: 'ptr_15x15_14', name: 'PTR 1½" × 1½" Cal. 14 (1.9 mm)', weight: 2.21, defaultPrice: 310 },
+      { id: 'ptr_2x2_14',   name: 'PTR 2" × 2" Cal. 14 (1.9 mm)',   weight: 2.98, defaultPrice: 420 },
+      { id: 'ptr_2x2_11',   name: 'PTR 2" × 2" Cal. 11 (3.0 mm)',   weight: 4.55, defaultPrice: 640 },
+      { id: 'ptr_3x2_14',   name: 'PTR 3" × 2" Cal. 14 (1.9 mm)',   weight: 3.76, defaultPrice: 530 },
+      { id: 'ptr_3x2_11',   name: 'PTR 3" × 2" Cal. 11 (3.0 mm)',   weight: 5.75, defaultPrice: 810 },
+      { id: 'ptr_3x3_11',   name: 'PTR 3" × 3" Cal. 11 (3.0 mm)',   weight: 6.96, defaultPrice: 980 },
+      { id: 'ptr_4x2_11',   name: 'PTR 4" × 2" Cal. 11 (3.0 mm)',   weight: 6.96, defaultPrice: 990 },
+      { id: 'monten_4_14',  name: 'Montén C 4" × 2" Cal. 14',       weight: 3.56, defaultPrice: 460 },
+      { id: 'monten_6_14',  name: 'Montén C 6" × 2" Cal. 14',       weight: 4.52, defaultPrice: 590 },
+      { id: 'monten_6_12',  name: 'Montén C 6" × 2½" Cal. 12',      weight: 6.85, defaultPrice: 890 },
+      { id: 'ang_15_316',   name: 'Ángulo 1½" × 1½" × 3/16"',       weight: 2.68, defaultPrice: 370 },
+      { id: 'ang_2_316',    name: 'Ángulo 2" × 2" × 3/16"',         weight: 3.63, defaultPrice: 495 },
+      { id: 'ang_2_14',     name: 'Ángulo 2" × 2" × 1/4"',          weight: 4.75, defaultPrice: 650 }
+    ];
+
+    // Estado global calculado para reutilizar en SVG y PDF
+    let currentCalc = null;
+    let deferredInstallPrompt = null;
+
+    // =========================================================================
+    // 2. CONFIGURACIÓN PWA DINÁMICA (Manifest + Service Worker Blob para Android)
+    // =========================================================================
+    function initPWA() {
+      try {
+        // Generar icono SVG en Data URI para el manifest
+        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="96" fill="#0f172a"/><path d="M48 368H464M48 368L256 128L464 368M256 128V368M152 248V368M360 248V368M152 368L256 248M360 368L256 248" stroke="#f59e0b" stroke-width="28" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`;
+        const iconUrl = 'data:image/svg+xml;base64,' + btoa(iconSvg);
+
+        const manifest = {
+          name: 'Metal Factory MX - Calculador de Cerchas',
+          short_name: 'MetalFactoryMX',
+          description: 'Calculador estructural, despiece y generador PDF de cerchas metálicas.',
+          start_url: location.href,
+          display: 'standalone',
+          background_color: '#0f172a',
+          theme_color: '#0f172a',
+          orientation: 'any',
+          icons: [
+            { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+            { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+          ]
+        };
+
+        const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const manifestURL = URL.createObjectURL(manifestBlob);
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = manifestURL;
+        document.head.appendChild(link);
+
+        // Escuchar evento nativo de instalación en Chrome Android
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          deferredInstallPrompt = e;
+        });
+      } catch (err) {
+        console.warn('PWA init warning:', err);
+      }
+    }
+
+    function handleInstallClick() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        deferredInstallPrompt.userChoice.then((choice) => {
+          if (choice.outcome === 'accepted') {
+            showToast('¡Aplicación instalada en tu dispositivo!', 'success');
+          }
+          deferredInstallPrompt = null;
+        });
+      } else {
+        openModal('Instalar App en Android / Móvil', `
+          <div class="space-y-3 text-slate-700">
+            <p class="font-medium text-slate-900">Puedes instalar <strong>Metal Factory MX</strong> como una aplicación nativa en tu pantalla de inicio de Android sin ocupar memoria extra:</p>
+            <ol class="list-decimal pl-5 space-y-2 text-xs sm:text-sm">
+              <li>Abre esta página en <strong>Google Chrome</strong> en tu teléfono Android.</li>
+              <li>Toca el menú de <strong>tres puntos (⋮)</strong> en la esquina superior derecha del navegador.</li>
+              <li>Selecciona <strong>"Agregar a la pantalla principal"</strong> o <strong>"Instalar aplicación"</strong>.</li>
+              <li>Confirma tocando <strong>Instalar / Agregar</strong>. Aparecerá el ícono de <strong>Metal Factory MX</strong> junto a tus apps.</li>
+            </ol>
+            <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
+              <strong>Nota:</strong> Tus proyectos guardados y cálculos permanecen disponibles directamente en tu teléfono.
+            </div>
+          </div>
+        `);
+      }
+    }
+
+    // =========================================================================
+    // 3. INICIALIZACIÓN DE SELECTORES Y EVENTOS
+    // =========================================================================
+    function populateProfileSelects() {
+      const selects = [
+        { el: document.getElementById('profileTop'), defaultId: 'ptr_2x2_11' },
+        { el: document.getElementById('profileBot'), defaultId: 'ptr_2x2_11' },
+        { el: document.getElementById('profileWeb'), defaultId: 'ptr_2x2_14' }
+      ];
+
+      selects.forEach(({ el, defaultId }) => {
+        el.innerHTML = '';
+        STEEL_PROFILES.forEach(p => {
+          const opt = document.createElement('option');
+          opt.value = p.id;
+          opt.textContent = `${p.name} (${p.weight} kg/m)`;
+          if (p.id === defaultId) opt.selected = true;
+          el.appendChild(opt);
+        });
+      });
+
+      onProfileSelect('top', false);
+      onProfileSelect('bot', false);
+      onProfileSelect('web', false);
+    }
+
+    function onProfileSelect(part, triggerCalc = true) {
+      const map = {
+        top: { sel: 'profileTop', price: 'priceTop', weight: 'weight-top' },
+        bot: { sel: 'profileBot', price: 'priceBot', weight: 'weight-bot' },
+        web: { sel: 'profileWeb', price: 'priceWeb', weight: 'weight-web' }
+      };
+      const cfg = map[part];
+      const profileId = document.getElementById(cfg.sel).value;
+      const profile = STEEL_PROFILES.find(p => p.id === profileId);
+      if (profile) {
+        document.getElementById(cfg.price).value = profile.defaultPrice;
+        document.getElementById(cfg.weight).textContent = `${profile.weight.toFixed(2)} kg/m`;
+      }
+      if (triggerCalc) recalculate();
+    }
+
+    function onTrussTypeChange() {
+      const type = document.getElementById('trussType').value;
+      const monoBox = document.getElementById('mono-h1-container');
+      const labelH = document.getElementById('label-heightH');
+      const numPanelsInput = document.getElementById('numPanels');
+
+      if (type === 'mono_slope') {
+        monoBox.classList.remove('hidden');
+        labelH.textContent = 'Peralte Apoyo Alto h₂ (m)';
+      } else {
+        monoBox.classList.add('hidden');
+        labelH.textContent = (type === 'gable_pratt' || type === 'gable_fink')
+          ? 'Altura Cumbrera h (m)'
+          : 'Peralte Cercha h (m)';
+      }
+
+      // En cerchas a dos aguas conviene número par de paneles
+      if (type === 'gable_pratt' || type === 'gable_fink') {
+        let n = parseInt(numPanelsInput.value) || 8;
+        if (n % 2 !== 0) numPanelsInput.value = n + 1;
+        if (type === 'gable_fink' && parseInt(numPanelsInput.value) < 4) {
+          numPanelsInput.value = 4;
+        }
+      }
+
+      recalculate();
+    }
+
+    function autoOptimalPanels() {
+      const type = document.getElementById('trussType').value;
+      const L = Math.max(2, parseFloat(document.getElementById('spanL').value) || 12);
+      const h = Math.max(0.2, parseFloat(document.getElementById('heightH').value) || 1.2);
+
+      // Altura efectiva promedio para buscar paneles ~ cuadrados (~45 grados)
+      let effH = h;
+      if (type === 'gable_pratt' || type === 'gable_fink') {
+        effH = h * 0.65;
+      } else if (type === 'mono_slope') {
+        const h1 = Math.max(0.15, parseFloat(document.getElementById('heightH1').value) || 0.5);
+        effH = (h + h1) / 2;
+      }
+
+      let panels = Math.round(L / effH);
+      panels = Math.max(4, Math.min(32, panels));
+
+      if (type === 'gable_pratt' || type === 'gable_fink') {
+        if (panels % 2 !== 0) panels += 1;
+      }
+
+      document.getElementById('numPanels').value = panels;
+      recalculate();
+      showToast(`Paneles ajustados a ${panels} módulos (ángulo óptimo ~45°)`, 'info');
+    }
+
+    // =========================================================================
+    // 4. MOTOR DE CÁLCULO GEOMÉTRICO, ESTRUCTURAL Y DESPIECE
+    // =========================================================================
+    function recalculate() {
+      try {
+        const projectName = document.getElementById('projectName').value.trim() || 'Proyecto Sin Título';
+        const clientName = document.getElementById('clientName').value.trim() || 'Cliente General';
+        const type = document.getElementById('trussType').value;
+        const L = Math.max(1, parseFloat(document.getElementById('spanL').value) || 12);
+        const h = Math.max(0.15, parseFloat(document.getElementById('heightH').value) || 1.2);
+        const h1 = Math.max(0.1, parseFloat(document.getElementById('heightH1').value) || 0.5);
+        let N = Math.max(2, Math.min(40, parseInt(document.getElementById('numPanels').value) || 8));
+
+        // Asegurar N par en dos aguas
+        if ((type === 'gable_pratt' || type === 'gable_fink') && N % 2 !== 0) {
+          N += 1;
+          document.getElementById('numPanels').value = N;
+        }
+
+        const qtyTrusses = Math.max(1, parseInt(document.getElementById('qtyTrusses').value) || 1);
+        const spacingM = Math.max(0.5, parseFloat(document.getElementById('spacingM').value) || 5);
+        const wastePct = Math.max(0, parseFloat(document.getElementById('wastePct').value) || 0);
+        const extraCost = Math.max(0, parseFloat(document.getElementById('extraCost').value) || 0);
+
+        const profTop = STEEL_PROFILES.find(p => p.id === document.getElementById('profileTop').value);
+        const profBot = STEEL_PROFILES.find(p => p.id === document.getElementById('profileBot').value);
+        const profWeb = STEEL_PROFILES.find(p => p.id === document.getElementById('profileWeb').value);
+
+        const priceTop = Math.max(0, parseFloat(document.getElementById('priceTop').value) || 0);
+        const priceBot = Math.max(0, parseFloat(document.getElementById('priceBot').value) || 0);
+        const priceWeb = Math.max(0, parseFloat(document.getElementById('priceWeb').value) || 0);
+
+        // --- Cálculos Geométricos por Tipo ---
+        const dx = L / N; // Ancho de cada panel horizontal
+        const nodesTop = [];
+        const nodesBot = [];
+        const members = []; // { group: 'top'|'bot'|'vertical'|'diagonal', label, x1, y1, x2, y2, length, angleDeg }
+
+        let slopeAngleDeg = 0;
+
+        if (type === 'flat_pratt' || type === 'flat_warren') {
+          slopeAngleDeg = 0;
+          for (let i = 0; i <= N; i++) {
+            const x = i * dx;
+            nodesBot.push({ x, y: 0 });
+            nodesTop.push({ x, y: h });
+          }
+
+          // Cuerdas superior e inferior por segmento (y longitud continua total)
+          for (let i = 0; i < N; i++) {
+            members.push({ group: 'top', label: 'Cuerda Superior', x1: nodesTop[i].x, y1: h, x2: nodesTop[i+1].x, y2: h, length: dx, angleDeg: 0 });
+            members.push({ group: 'bot', label: 'Cuerda Inferior', x1: nodesBot[i].x, y1: 0, x2: nodesBot[i+1].x, y2: 0, length: dx, angleDeg: 0 });
+          }
+
+          if (type === 'flat_pratt') {
+            // Montantes verticales en todos los nodos
+            for (let i = 0; i <= N; i++) {
+              members.push({ group: 'vertical', label: 'Montante Vertical', x1: nodesBot[i].x, y1: 0, x2: nodesTop[i].x, y2: h, length: h, angleDeg: 90 });
+            }
+            // Diagonales tipo Pratt (apuntan hacia el centro desde arriba hacia abajo)
+            const half = N / 2;
+            const diagLen = Math.hypot(dx, h);
+            const diagAng = Math.atan2(h, dx) * (180 / Math.PI);
+            for (let i = 0; i < N; i++) {
+              if (i < half) {
+                members.push({ group: 'diagonal', label: 'Diagonal Pratt', x1: nodesTop[i].x, y1: h, x2: nodesBot[i+1].x, y2: 0, length: diagLen, angleDeg: diagAng });
+              } else {
+                members.push({ group: 'diagonal', label: 'Diagonal Pratt', x1: nodesBot[i].x, y1: 0, x2: nodesTop[i+1].x, y2: h, length: diagLen, angleDeg: diagAng });
+              }
+            }
+          } else {
+            // Tipo Warren: zig-zag sin montantes (excepto extremos opcionales)
+            const diagLen = Math.hypot(dx, h);
+            const diagAng = Math.atan2(h, dx) * (180 / Math.PI);
+            members.push({ group: 'vertical', label: 'Montante Extremo', x1: 0, y1: 0, x2: 0, y2: h, length: h, angleDeg: 90 });
+            members.push({ group: 'vertical', label: 'Montante Extremo', x1: L, y1: 0, x2: L, y2: h, length: h, angleDeg: 90 });
+            for (let i = 0; i < N; i++) {
+              if (i % 2 === 0) {
+                members.push({ group: 'diagonal', label: 'Diagonal Warren', x1: nodesBot[i].x, y1: 0, x2: nodesTop[i+1].x, y2: h, length: diagLen, angleDeg: diagAng });
+              } else {
+                members.push({ group: 'diagonal', label: 'Diagonal Warren', x1: nodesTop[i].x, y1: h, x2: nodesBot[i+1].x, y2: 0, length: diagLen, angleDeg: diagAng });
+              }
+            }
+          }
+        }
+        else if (type === 'gable_pratt' || type === 'gable_fink') {
+          const halfSpan = L / 2;
+          const halfN = N / 2;
+          slopeAngleDeg = Math.atan2(h, halfSpan) * (180 / Math.PI);
+
+          for (let i = 0; i <= N; i++) {
+            const x = i * dx;
+            const distFromCenter = Math.abs(halfSpan - x);
+            const yTop = h * (1 - distFromCenter / halfSpan);
+            nodesBot.push({ x, y: 0 });
+            nodesTop.push({ x, y: yTop });
+          }
+
+          // Cuerdas
+          const segTopLen = Math.hypot(dx, h / halfN);
+          for (let i = 0; i < N; i++) {
+            members.push({ group: 'top', label: 'Cuerda Superior (Faldón)', x1: nodesTop[i].x, y1: nodesTop[i].y, x2: nodesTop[i+1].x, y2: nodesTop[i+1].y, length: segTopLen, angleDeg: slopeAngleDeg });
+            members.push({ group: 'bot', label: 'Cuerda Inferior (Tirante)', x1: nodesBot[i].x, y1: 0, x2: nodesBot[i+1].x, y2: 0, length: dx, angleDeg: 0 });
+          }
+
+          if (type === 'gable_pratt') {
+            // Montantes verticales interiores (1 a N-1)
+            for (let i = 1; i < N; i++) {
+              const vLen = nodesTop[i].y;
+              members.push({ group: 'vertical', label: i === halfN ? 'Pendolón Central' : `Montante V${i <= halfN ? i : N - i}`, x1: nodesBot[i].x, y1: 0, x2: nodesTop[i].x, y2: vLen, length: vLen, angleDeg: 90 });
+            }
+            // Diagonales Pratt (bajan hacia el centro desde i=1 hasta halfN-1)
+            for (let i = 1; i < halfN; i++) {
+              const dLen = Math.hypot(dx, nodesTop[i].y);
+              const dAng = Math.atan2(nodesTop[i].y, dx) * (180 / Math.PI);
+              // Izquierda
+              members.push({ group: 'diagonal', label: `Diagonal D${i}`, x1: nodesTop[i].x, y1: nodesTop[i].y, x2: nodesBot[i+1].x, y2: 0, length: dLen, angleDeg: dAng });
+              // Derecha (espejo)
+              const rIdx = N - i;
+              members.push({ group: 'diagonal', label: `Diagonal D${i}`, x1: nodesTop[rIdx].x, y1: nodesTop[rIdx].y, x2: nodesBot[rIdx-1].x, y2: 0, length: dLen, angleDeg: dAng });
+            }
+          } else {
+            // Tipo Fink / Howe (Diagonales suben hacia cumbrera desde abajo)
+            for (let i = 1; i < N; i++) {
+              const vLen = nodesTop[i].y;
+              members.push({ group: 'vertical', label: i === halfN ? 'Pendolón Central' : `Montante V${i <= halfN ? i : N - i}`, x1: nodesBot[i].x, y1: 0, x2: nodesTop[i].x, y2: vLen, length: vLen, angleDeg: 90 });
+            }
+            for (let i = 1; i < halfN; i++) {
+              const dLen = Math.hypot(dx, nodesTop[i+1].y);
+              const dAng = Math.atan2(nodesTop[i+1].y, dx) * (180 / Math.PI);
+              // Izquierda
+              members.push({ group: 'diagonal', label: `Diagonal Howe D${i}`, x1: nodesBot[i].x, y1: 0, x2: nodesTop[i+1].x, y2: nodesTop[i+1].y, length: dLen, angleDeg: dAng });
+              // Derecha
+              const rIdx = N - i;
+              members.push({ group: 'diagonal', label: `Diagonal Howe D${i}`, x1: nodesBot[rIdx].x, y1: 0, x2: nodesTop[rIdx-1].x, y2: nodesTop[rIdx-1].y, length: dLen, angleDeg: dAng });
+            }
+          }
+        }
+        else if (type === 'mono_slope') {
+          const hHigh = h;
+          const hLow = Math.min(h1, hHigh - 0.05);
+          slopeAngleDeg = Math.atan2(hHigh - hLow, L) * (180 / Math.PI);
+
+          for (let i = 0; i <= N; i++) {
+            const x = i * dx;
+            const yTop = hLow + ((hHigh - hLow) * (x / L));
+            nodesBot.push({ x, y: 0 });
+            nodesTop.push({ x, y: yTop });
+          }
+
+          const segTopLen = Math.hypot(dx, (hHigh - hLow) / N);
+          for (let i = 0; i < N; i++) {
+            members.push({ group: 'top', label: 'Cuerda Superior Inclinada', x1: nodesTop[i].x, y1: nodesTop[i].y, x2: nodesTop[i+1].x, y2: nodesTop[i+1].y, length: segTopLen, angleDeg: slopeAngleDeg });
+            members.push({ group: 'bot', label: 'Cuerda Inferior Horizontal', x1: nodesBot[i].x, y1: 0, x2: nodesBot[i+1].x, y2: 0, length: dx, angleDeg: 0 });
+          }
+
+          for (let i = 0; i <= N; i++) {
+            members.push({ group: 'vertical', label: `Montante V${i+1}`, x1: nodesBot[i].x, y1: 0, x2: nodesTop[i].x, y2: nodesTop[i].y, length: nodesTop[i].y, angleDeg: 90 });
+          }
+
+          for (let i = 0; i < N; i++) {
+            const dLen = Math.hypot(dx, nodesTop[i+1].y);
+            const dAng = Math.atan2(nodesTop[i+1].y, dx) * (180 / Math.PI);
+            members.push({ group: 'diagonal', label: `Diagonal D${i+1}`, x1: nodesBot[i].x, y1: 0, x2: nodesTop[i+1].x, y2: nodesTop[i+1].y, length: dLen, angleDeg: dAng });
+          }
+        }
+
+        // --- Indicadores Estructurales ---
+        const effHeight = (type === 'mono_slope') ? ((h + Math.min(h1, h - 0.05)) / 2) : h;
+        const slenderness = L / effHeight;
+
+        let statusText = 'ÓPTIMO';
+        let statusColor = 'emerald';
+        let statusDesc = 'Rigidez óptima (L/h ≤ 12). Deflexión controlada.';
+        let camberDenom = 300;
+        let adviceText = 'Relación claro/peralte dentro de rango óptimo. Asegura soldadura de filete perimetral en todos los nudos y placas base ancladas.';
+
+        if (slenderness > 20) {
+          statusText = 'CRÍTICO';
+          statusColor = 'rose';
+          statusDesc = 'Muy esbelta (L/h > 20). Alto riesgo de deflexión.';
+          camberDenom = 220;
+          adviceText = 'ALERTA ESTRUCTURAL: La relación L/h supera 20. Se recomienda aumentar el peralte (h) o usar perfiles de mayor inercia (ej. PTR 3"×2" o 4"×2" Cal. 11) y aplicar contraflecha obligatoria.';
+        } else if (slenderness > 12) {
+          statusText = 'PRECAUCIÓN';
+          statusColor = 'amber';
+          statusDesc = 'Esbeltez media (12 < L/h ≤ 20). Usar contraflecha.';
+          camberDenom = 250;
+          adviceText = 'Relación L/h intermedia: fabrica la armadura con la contraflecha indicada y coloca contraventeos laterales (cruces en X) entre cerchas para evitar pandeo.';
+        }
+
+        const camberCm = (L * 100) / camberDenom;
+
+        // --- Agrupación de Cortes (Despiece para 1 Cercha) ---
+        const cutGroups = {};
+        let topTotalPerTruss = 0;
+        let botTotalPerTruss = 0;
+        let webTotalPerTruss = 0;
+
+        // Para cuerdas continuas mostramos el largo total continuo o por faldón
+        if (type === 'flat_pratt' || type === 'flat_warren' || type === 'mono_slope') {
+          const topLen = members.filter(m => m.group === 'top').reduce((s, m) => s + m.length, 0);
+          const botLen = L;
+          cutGroups['top_1'] = { element: 'Cuerda Superior (Continua)', profile: profTop.name, qty: 1, length: topLen, angle: type === 'mono_slope' ? slopeAngleDeg : 0 };
+          cutGroups['bot_1'] = { element: 'Cuerda Inferior (Continua)', profile: profBot.name, qty: 1, length: botLen, angle: 0 };
+          topTotalPerTruss = topLen;
+          botTotalPerTruss = botLen;
+        } else {
+          // Dos aguas: 2 faldones superiores + 1 tirante inferior
+          const topHalfLen = members.filter(m => m.group === 'top').reduce((s, m) => s + m.length, 0) / 2;
+          cutGroups['top_gable'] = { element: 'Cuerda Superior (Faldón)', profile: profTop.name, qty: 2, length: topHalfLen, angle: slopeAngleDeg };
+          cutGroups['bot_gable'] = { element: 'Cuerda Inferior (Tirante)', profile: profBot.name, qty: 1, length: L, angle: 0 };
+          topTotalPerTruss = topHalfLen * 2;
+          botTotalPerTruss = L;
+        }
+
+        // Agrupar montantes y diagonales idénticos (tolerancia 2 mm)
+        members.filter(m => m.group === 'vertical' || m.group === 'diagonal').forEach(m => {
+          webTotalPerTruss += m.length;
+          const roundedLen = Math.round(m.length * 1000) / 1000;
+          const roundedAng = Math.round(m.angleDeg * 10) / 10;
+          const key = `${m.group}_${roundedLen}_${roundedAng}`;
+          if (!cutGroups[key]) {
+            cutGroups[key] = {
+              element: m.group === 'vertical' ? 'Montante Vertical' : 'Diagonal Celosía',
+              profile: profWeb.name,
+              qty: 0,
+              length: roundedLen,
+              angle: roundedAng
+            };
+          }
+          cutGroups[key].qty += 1;
+        });
+
+        const cutList = Object.values(cutGroups);
+        const totalPiecesPerTruss = cutList.reduce((acc, item) => acc + item.qty, 0);
+
+        // --- Lista de Compra (BOM) para N Cerchas ---
+        const factorWaste = 1 + (wastePct / 100);
+        const BAR_LEN = 6.0;
+
+        // Si dos perfiles son idénticos se pueden optimizar juntos, pero para claridad de cotización desglosamos por rol estructural
+        const bomRows = [
+          {
+            role: 'Cuerda Superior',
+            profile: profTop,
+            netM: topTotalPerTruss * qtyTrusses,
+            wasteM: topTotalPerTruss * qtyTrusses * factorWaste,
+            bars: Math.ceil((topTotalPerTruss * qtyTrusses * factorWaste) / BAR_LEN),
+            barPrice: priceTop
+          },
+          {
+            role: 'Cuerda Inferior',
+            profile: profBot,
+            netM: botTotalPerTruss * qtyTrusses,
+            wasteM: botTotalPerTruss * qtyTrusses * factorWaste,
+            bars: Math.ceil((botTotalPerTruss * qtyTrusses * factorWaste) / BAR_LEN),
+            barPrice: priceBot
+          },
+          {
+            role: 'Celosía (Mont/Diag)',
+            profile: profWeb,
+            netM: webTotalPerTruss * qtyTrusses,
+            wasteM: webTotalPerTruss * qtyTrusses * factorWaste,
+            bars: Math.ceil((webTotalPerTruss * qtyTrusses * factorWaste) / BAR_LEN),
+            barPrice: priceWeb
+          }
+        ];
+
+        bomRows.forEach(r => {
+          r.totalBoughtM = r.bars * BAR_LEN;
+          r.weightKg = r.totalBoughtM * r.profile.weight;
+          r.subtotal = r.bars * r.barPrice;
+        });
+
+        const totalBars = bomRows.reduce((s, r) => s + r.bars, 0);
+        const totalWeightKg = bomRows.reduce((s, r) => s + r.weightKg, 0);
+        const steelCost = bomRows.reduce((s, r) => s + r.subtotal, 0);
+        const totalProjectCost = steelCost + extraCost;
+
+        // Área cubierta estimada (si hay 1 cercha usa spacingM como ancho tributario)
+        const coveredWidth = qtyTrusses > 1 ? (qtyTrusses - 1) * spacingM : spacingM;
+        const coveredAreaM2 = L * coveredWidth;
+
+        // Ángulo promedio de diagonales para vista previa
+        const diagMembers = members.filter(m => m.group === 'diagonal');
+        const avgDiagAngle = diagMembers.length > 0
+          ? diagMembers.reduce((s, m) => s + m.angleDeg, 0) / diagMembers.length
+          : 45;
+
+        currentCalc = {
+          projectName, clientName, type,
+          typeName: document.getElementById('trussType').selectedOptions[0].text,
+          L, h, h1, N, dx, qtyTrusses, spacingM, wastePct, extraCost,
+          slopeAngleDeg, avgDiagAngle, slenderness, statusText, statusColor, statusDesc,
+          camberCm, camberDenom, adviceText,
+          nodesTop, nodesBot, members, cutList, totalPiecesPerTruss,
+          bomRows, totalBars, totalWeightKg, steelCost, totalProjectCost,
+          coveredAreaM2,
+          profTop, profBot, profWeb
+        };
+
+        updateUI();
+        renderBlueprintSVG();
+      } catch (err) {
+        console.error('Error en cálculo:', err);
+      }
+    }
+
+    // =========================================================================
+    // 5. ACTUALIZACIÓN DE INTERFAZ Y TABLAS
+    // =========================================================================
+    function formatMXN(val) {
+      return '$' + val.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function updateUI() {
+      const c = currentCalc;
+      if (!c) return;
+
+      document.getElementById('badge-slope').textContent = `Pendiente: ${c.slopeAngleDeg.toFixed(1)}°`;
+      document.getElementById('module-width-preview').textContent = `${c.dx.toFixed(2)} m`;
+      document.getElementById('diag-angle-preview').textContent = `${c.avgDiagAngle.toFixed(1)}°`;
+
+      // Semáforo estructural
+      const cardSlend = document.getElementById('card-slenderness');
+      const badgeStatus = document.getElementById('badge-status');
+      cardSlend.className = `bg-white rounded-2xl p-3.5 shadow-sm border-l-4 border-${c.statusColor}-500 border-t border-r border-b border-slate-200`;
+      badgeStatus.className = `text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-${c.statusColor}-100 text-${c.statusColor}-800`;
+      badgeStatus.textContent = c.statusText;
+
+      document.getElementById('kpi-lh').textContent = c.slenderness.toFixed(1);
+      document.getElementById('kpi-lh-desc').textContent = c.statusDesc;
+
+      document.getElementById('camber-ratio').textContent = `L/${c.camberDenom}`;
+      document.getElementById('kpi-camber').textContent = `${c.camberCm.toFixed(1)} cm`;
+
+      document.getElementById('kpi-area').textContent = `${c.coveredAreaM2.toFixed(0)} m² cub.`;
+      document.getElementById('kpi-weight').textContent = `${Math.round(c.totalWeightKg).toLocaleString('es-MX')} kg`;
+      document.getElementById('kpi-weight-unit').textContent = `(${Math.round(c.totalWeightKg / c.qtyTrusses)} kg/c.u.)`;
+
+      document.getElementById('structural-advice-text').textContent = c.adviceText;
+
+      // Tabla de Despiece de Cortes
+      document.getElementById('total-pieces-badge').textContent = `${c.totalPiecesPerTruss} piezas / cercha`;
+      const cutTbody = document.getElementById('cutlist-tbody');
+      cutTbody.innerHTML = c.cutList.map(item => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2 px-3 font-sans font-semibold text-slate-800">${item.element}</td>
+          <td class="py-2 px-3 font-sans text-[11px] text-slate-500">${item.profile}</td>
+          <td class="py-2 px-2 text-center font-bold text-slate-900">${item.qty}</td>
+          <td class="py-2 px-3 text-right font-bold text-sky-700">${item.length.toFixed(3)} m</td>
+          <td class="py-2 px-2 text-center text-slate-600">${item.angle.toFixed(1)}°</td>
+          <td class="py-2 px-3 text-right font-semibold">${(item.qty * item.length).toFixed(2)} m</td>
+        </tr>
+      `).join('');
+
+      // Tabla de Compra BOM
+      document.getElementById('bom-qty-label').textContent = `Para ${c.qtyTrusses} cercha${c.qtyTrusses > 1 ? 's' : ''}`;
+      const bomTbody = document.getElementById('bom-tbody');
+      let bomHtml = c.bomRows.map(r => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2.5 px-3 font-sans">
+            <div class="font-bold text-slate-800">${r.role}</div>
+            <div class="text-[11px] text-slate-500">${r.profile.name}</div>
+          </td>
+          <td class="py-2.5 px-2 text-right">${r.netM.toFixed(2)}</td>
+          <td class="py-2.5 px-2 text-right text-slate-500">${r.wasteM.toFixed(2)}</td>
+          <td class="py-2.5 px-2 text-center font-extrabold text-amber-800 bg-amber-50/70">${r.bars}</td>
+          <td class="py-2.5 px-2 text-right">${r.weightKg.toFixed(1)}</td>
+          <td class="py-2.5 px-3 text-right font-bold text-slate-900">${formatMXN(r.subtotal)}</td>
+        </tr>
+      `).join('');
+
+      if (c.extraCost > 0) {
+        bomHtml += `
+          <tr class="bg-slate-50/60">
+            <td colspan="5" class="py-2 px-3 font-sans text-slate-600">Consumibles, soldadura, placas base y habilitado</td>
+            <td class="py-2 px-3 text-right font-semibold text-slate-800">${formatMXN(c.extraCost)}</td>
+          </tr>
+        `;
+      }
+      bomTbody.innerHTML = bomHtml;
+
+      document.getElementById('bom-total-bars').textContent = `${c.totalBars} tramos`;
+      document.getElementById('bom-total-weight').textContent = `${Math.round(c.totalWeightKg)} kg`;
+      document.getElementById('bom-total-cost').textContent = `${formatMXN(c.totalProjectCost)} MXN`;
+
+      document.getElementById('cost-per-truss').textContent = `${formatMXN(c.totalProjectCost / c.qtyTrusses)} MXN`;
+      document.getElementById('cost-per-sqm').textContent = `${formatMXN(c.totalProjectCost / Math.max(1, c.coveredAreaM2))} MXN/m²`;
+
+      // Barra móvil
+      document.getElementById('mobile-bar-trusses').textContent = c.qtyTrusses;
+      document.getElementById('mobile-bar-cost').textContent = `${formatMXN(c.totalProjectCost)} MXN`;
+    }
+
+    // =========================================================================
+    // 6. DIBUJO VECTORIAL SVG EN TIEMPO REAL (BLUEPRINT ACOTADO)
+    // =========================================================================
+    function renderBlueprintSVG() {
+      const svg = document.getElementById('truss-svg');
+      const c = currentCalc;
+      if (!c) return;
+
+      const W = 860;
+      const H = 360;
+      const padLeft = 85;
+      const padRight = 85;
+      const padTop = 55;
+      const padBottom = 85;
+
+      const drawW = W - padLeft - padRight;
+      const drawH = H - padTop - padBottom;
+
+      const maxH = Math.max(c.h, c.h1, 0.2);
+      // Escala proporcional manteniendo legibilidad vertical
+      const scaleX = drawW / c.L;
+      const rawScaleY = drawH / maxH;
+      // Limitar exageración vertical en cerchas muy largas y planas
+      const scaleY = Math.min(rawScaleY, scaleX * 2.4);
+
+      const baseY = H - padBottom;
+      const startX = padLeft + (drawW - c.L * scaleX) / 2;
+
+      const toSvgX = (x) => startX + x * scaleX;
+      const toSvgY = (y) => baseY - y * scaleY;
+
+      let out = `
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#94a3b8" />
+          </marker>
+        </defs>
+      `;
+
+      // 1. Línea de contraflecha sugerida (curva parabólica punteada verde)
+      const midX = toSvgX(c.L / 2);
+      const camberVisualPx = Math.min(18, Math.max(6, (c.camberCm / 100) * scaleY * 2.5));
+      out += `
+        <path d="M ${toSvgX(0)} ${baseY} Q ${midX} ${baseY - camberVisualPx * 2} ${toSvgX(c.L)} ${baseY}"
+          fill="none" stroke="#34d399" stroke-width="1.5" stroke-dasharray="5,4" opacity="0.85" />
+        <text x="${midX}" y="${baseY - camberVisualPx - 4}" fill="#34d399" font-size="10" font-family="JetBrains Mono" text-anchor="middle">
+          ▲ Contraflecha: +${c.camberCm.toFixed(1)} cm
+        </text>
+      `;
+
+      // 2. Miembros de Celosía (Montantes y Diagonales)
+      c.members.filter(m => m.group === 'vertical' || m.group === 'diagonal').forEach(m => {
+        const strokeColor = m.group === 'vertical' ? '#38bdf8' : '#0284c7';
+        out += `<line x1="${toSvgX(m.x1)}" y1="${toSvgY(m.y1)}" x2="${toSvgX(m.x2)}" y2="${toSvgY(m.y2)}"
+          stroke="${strokeColor}" stroke-width="2.2" stroke-linecap="round" />`;
+      });
+
+      // 3. Cuerdas Principal Superior e Inferior
+      c.members.filter(m => m.group === 'top' || m.group === 'bot').forEach(m => {
+        out += `<line x1="${toSvgX(m.x1)}" y1="${toSvgY(m.y1)}" x2="${toSvgX(m.x2)}" y2="${toSvgY(m.y2)}"
+          stroke="#f59e0b" stroke-width="4" stroke-linecap="round" />`;
+      });
+
+      // 4. Nodos / Placas de Unión
+      const allNodes = [...c.nodesBot, ...c.nodesTop];
+      allNodes.forEach(n => {
+        out += `<circle cx="${toSvgX(n.x)}" cy="${toSvgY(n.y)}" r="3.2" fill="#0f172a" stroke="#fbbf24" stroke-width="1.5" />`;
+      });
+
+      // 5. Apoyos Estructurales (Triángulo fijo izquierdo + rodillo derecho)
+      const lx = toSvgX(0);
+      const rx = toSvgX(c.L);
+      out += `
+        <polygon points="${lx},${baseY + 2} ${lx - 9},${baseY + 16} ${lx + 9},${baseY + 16}" fill="none" stroke="#94a3b8" stroke-width="1.8" />
+        <line x1="${lx - 13}" y1="${baseY + 16}" x2="${lx + 13}" y2="${baseY + 16}" stroke="#94a3b8" stroke-width="1.8" />
+        <polygon points="${rx},${baseY + 2} ${rx - 9},${baseY + 14} ${rx + 9},${baseY + 14}" fill="none" stroke="#94a3b8" stroke-width="1.8" />
+        <circle cx="${rx - 5}" cy="${baseY + 17}" r="2.2" fill="#94a3b8" />
+        <circle cx="${rx + 5}" cy="${baseY + 17}" r="2.2" fill="#94a3b8" />
+      `;
+
+      // 6. Cota Horizontal Total (Claro L)
+      const dimY = baseY + 42;
+      out += `
+        <line x1="${lx}" y1="${baseY + 22}" x2="${lx}" y2="${dimY + 5}" stroke="#64748b" stroke-width="1" />
+        <line x1="${rx}" y1="${baseY + 22}" x2="${rx}" y2="${dimY + 5}" stroke="#64748b" stroke-width="1" />
+        <line x1="${lx + 4}" y1="${dimY}" x2="${rx - 4}" y2="${dimY}" stroke="#94a3b8" stroke-width="1.3" marker-start="url(#arrow)" marker-end="url(#arrow)" />
+        <rect x="${midX - 58}" y="${dimY - 10}" width="116" height="19" rx="4" fill="#0f172a" />
+        <text x="${midX}" y="${dimY + 4}" fill="#f8fafc" font-size="11.5" font-weight="bold" font-family="JetBrains Mono" text-anchor="middle">
+          L = ${c.L.toFixed(2)} m
+        </text>
+      `;
+
+      // 7. Cota de Módulo (dx) en el primer panel
+      const modX2 = toSvgX(c.dx);
+      const modY = baseY + 22;
+      if (c.dx * scaleX > 36) {
+        out += `
+          <line x1="${lx}" y1="${modY}" x2="${modX2}" y2="${modY}" stroke="#38bdf8" stroke-width="1" stroke-dasharray="2,2" />
+          <text x="${(lx + modX2) / 2}" y="${modY - 4}" fill="#38bdf8" font-size="9.5" font-family="JetBrains Mono" text-anchor="middle">
+            ${c.dx.toFixed(2)}m
+          </text>
+        `;
+      }
+
+      // 8. Cota Vertical (Peralte h)
+      if (c.type === 'gable_pratt' || c.type === 'gable_fink') {
+        const topMidY = toSvgY(c.h);
+        out += `
+          <line x1="${midX}" y1="${topMidY}" x2="${midX}" y2="${baseY}" stroke="#fbbf24" stroke-width="1" stroke-dasharray="3,3" />
+          <rect x="${midX + 6}" y="${(topMidY + baseY) / 2 - 9}" width="76" height="18" rx="4" fill="#0f172a" opacity="0.9" />
+          <text x="${midX + 44}" y="${(topMidY + baseY) / 2 + 4}" fill="#fbbf24" font-size="10.5" font-weight="bold" font-family="JetBrains Mono" text-anchor="middle">
+            h = ${c.h.toFixed(2)}m
+          </text>
+        `;
+      } else if (c.type === 'mono_slope') {
+        const hLow = Math.min(c.h1, c.h - 0.05);
+        const yLeft = toSvgY(hLow);
+        const yRight = toSvgY(c.h);
+        out += `
+          <line x1="${lx - 22}" y1="${yLeft}" x2="${lx - 22}" y2="${baseY}" stroke="#94a3b8" stroke-width="1.2" marker-start="url(#arrow)" marker-end="url(#arrow)" />
+          <text x="${lx - 28}" y="${(yLeft + baseY) / 2 + 3}" fill="#f8fafc" font-size="10" font-family="JetBrains Mono" text-anchor="end">h₁=${hLow.toFixed(2)}m</text>
+          <line x1="${rx + 22}" y1="${yRight}" x2="${rx + 22}" y2="${baseY}" stroke="#94a3b8" stroke-width="1.2" marker-start="url(#arrow)" marker-end="url(#arrow)" />
+          <text x="${rx + 28}" y="${(yRight + baseY) / 2 + 3}" fill="#f8fafc" font-size="10" font-family="JetBrains Mono" text-anchor="start">h₂=${c.h.toFixed(2)}m</text>
+        `;
+      } else {
+        const yTop = toSvgY(c.h);
+        out += `
+          <line x1="${rx + 24}" y1="${yTop}" x2="${rx + 24}" y2="${baseY}" stroke="#94a3b8" stroke-width="1.2" marker-start="url(#arrow)" marker-end="url(#arrow)" />
+          <text x="${rx + 30}" y="${(yTop + baseY) / 2 + 4}" fill="#fbbf24" font-size="11" font-weight="bold" font-family="JetBrains Mono" text-anchor="start">
+            h=${c.h.toFixed(2)}m
+          </text>
+        `;
+      }
+
+      // 9. Cajetín Superior Informativo en Plano
+      out += `
+        <text x="16" y="24" fill="#94a3b8" font-size="10.5" font-family="JetBrains Mono">
+          METAL FACTORY MX | ${c.typeName.split('—')[0].trim().toUpperCase()} | ${c.N} PANELES | ÁNG. DIAG: ~${c.avgDiagAngle.toFixed(1)}°
+        </text>
+      `;
+
+      svg.innerHTML = out;
+    }
+
+    // =========================================================================
+    // 7. GENERACIÓN VECTORIAL DE FICHA TÉCNICA EN PDF (jsPDF + AutoTable)
+    // =========================================================================
+    function generatePDF() {
+      const c = currentCalc;
+      if (!c) return;
+
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        showToast('Cargando librería PDF, intenta nuevamente en 2 segundos...', 'info');
+        return;
+      }
+
+      try {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'letter' });
+        const pageW = doc.internal.pageSize.getWidth();
+        const margin = 14;
+        const contentW = pageW - margin * 2;
+
+        // --- ENCABEZADO CORPORATIVO METAL FACTORY MX ---
+        doc.setFillColor(15, 23, 42); // Slate 900
+        doc.roundedRect(margin, 12, contentW, 24, 3, 3, 'F');
+
+        // Icono geométrico en cabecera PDF
+        doc.setDrawColor(245, 158, 11); // Amber 500
+        doc.setLineWidth(0.9);
+        doc.line(margin + 6, 29, margin + 22, 29);
+        doc.line(margin + 6, 29, margin + 14, 18);
+        doc.line(margin + 22, 29, margin + 14, 18);
+        doc.line(margin + 14, 18, margin + 14, 29);
+
+        doc.setTextColor(255, 255, 255);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(15);
+        doc.text('METAL FACTORY', margin + 27, 22);
+        doc.setTextColor(245, 158, 11);
+        doc.text('MX', margin + 72, 22);
+
+        doc.setTextColor(148, 163, 184);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8.5);
+        doc.text('Ingeniería Estructural, Herrería Industrial y Fabricación Metalmecánica', margin + 27, 28);
+
+        // Folio y Fecha a la derecha
+        const todayStr = new Date().toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: 'numeric' });
+        const folio = 'MF-' + Math.floor(100000 + Math.random() * 900000);
+        doc.setTextColor(226, 232, 240);
+        doc.setFontSize(8);
+        doc.text(`Folio: ${folio}`, pageW - margin - 5, 19, { align: 'right' });
+        doc.text(`Fecha: ${todayStr}`, pageW - margin - 5, 24, { align: 'right' });
+        doc.setTextColor(56, 189, 248);
+        doc.setFont('helvetica', 'bold');
+        doc.text('FICHA TÉCNICA Y PRESUPUESTO', pageW - margin - 5, 30, { align: 'right' });
+
+        // --- BLOQUE DE DATOS DEL PROYECTO ---
+        let y = 40;
+        doc.setFillColor(248, 250, 252);
+        doc.setDrawColor(203, 213, 225);
+        doc.setLineWidth(0.3);
+        doc.roundedRect(margin, y, contentW, 20, 2, 2, 'FD');
+
+        doc.setTextColor(15, 23, 42);
+        doc.setFontSize(8.5);
+        doc.setFont('helvetica', 'bold');
+        doc.text('PROYECTO:', margin + 4, y + 6);
+        doc.setFont('helvetica', 'normal');
+        doc.text(c.projectName, margin + 25, y + 6);
+
+        doc.setFont('helvetica', 'bold');
+        doc.text('CLIENTE:', margin + 4, y + 12);
+        doc.setFont('helvetica', 'normal');
+        doc.text(c.clientName, margin + 25, y + 12);
+
+        doc.setFont('helvetica', 'bold');
+        doc.text('TIPO CERCHA:', margin + 4, y + 17.5);
+        doc.setFont('helvetica', 'normal');
+        doc.text(c.typeName, margin + 29, y + 17.5);
+
+        // Columna derecha datos
+        const col2X = pageW / 2 + 12;
+        doc.setFont('helvetica', 'bold');
+        doc.text('CANTIDAD:', col2X, y + 6);
+        doc.setFont('helvetica', 'normal');
+        doc.text(`${c.qtyTrusses} cerchas iguales (@ ${c.spacingM.toFixed(2)} m)`, col2X + 22, y + 6);
+
+        doc.setFont('helvetica', 'bold');
+        doc.text('DIMENSIONES:', col2X, y + 12);
+        doc.setFont('helvetica', 'normal');
+        const dimTxt = c.type === 'mono_slope'
+          ? `L = ${c.L.toFixed(2)} m | h1=${c.h1.toFixed(2)}m - h2=${c.h.toFixed(2)}m`
+          : `Claro L = ${c.L.toFixed(2)} m | Peralte h = ${c.h.toFixed(2)} m`;
+        doc.text(dimTxt, col2X + 25, y + 12);
+
+        doc.setFont('helvetica', 'bold');
+        doc.text('CONTRAFLECHA:', col2X, y + 17.5);
+        doc.setTextColor(2, 132, 199);
+        doc.text(`+${c.camberCm.toFixed(1)} cm al centro (L/${c.camberDenom})`, col2X + 28, y + 17.5);
+
+        // --- ESQUEMA VECTORIAL DE ELEVACIÓN EN PDF ---
+        y = 64;
+        doc.setFillColor(11, 19, 36);
+        doc.roundedRect(margin, y, contentW, 56, 2.5, 2.5, 'F');
+
+        // Título dentro del plano PDF
+        doc.setTextColor(148, 163, 184);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(7.5);
+        doc.text(`ESQUEMA DE ELEVACIÓN Y GEOMETRÍA (${c.N} PANELES DE ${c.dx.toFixed(2)} m | PENDIENTE: ${c.slopeAngleDeg.toFixed(1)}°)`, margin + 4, y + 5.5);
+
+        // Semáforo estructural dentro del plano PDF
+        const badgeRgb = c.statusColor === 'emerald' ? [16, 185, 129] : (c.statusColor === 'amber' ? [245, 158, 11] : [244, 63, 94]);
+        doc.setFillColor(...badgeRgb);
+        doc.roundedRect(pageW - margin - 38, y + 2, 34, 5, 1, 1, 'F');
+        doc.setTextColor(15, 23, 42);
+        doc.setFontSize(6.8);
+        doc.text(`L/h=${c.slenderness.toFixed(1)} (${c.statusText})`, pageW - margin - 21, y + 5.5, { align: 'center' });
+
+        // Dibujar cercha vectorialmente en el rectángulo oscuro
+        const boxX = margin + 18;
+        const boxW = contentW - 36;
+        const boxBaseY = y + 44;
+        const boxMaxH = 31;
+        const maxH = Math.max(c.h, c.h1, 0.2);
+        const sX = boxW / c.L;
+        const sY = Math.min(boxMaxH / maxH, sX * 2.2);
+        const offsetX = boxX + (boxW - c.L * sX) / 2;
+
+        const pX = (val) => offsetX + val * sX;
+        const pY = (val) => boxBaseY - val * sY;
+
+        // Celosía en azul claro
+        doc.setDrawColor(56, 189, 248);
+        doc.setLineWidth(0.35);
+        c.members.filter(m => m.group === 'vertical' || m.group === 'diagonal').forEach(m => {
+          doc.line(pX(m.x1), pY(m.y1), pX(m.x2), pY(m.y2));
+        });
+
+        // Cuerdas en ámbar
+        doc.setDrawColor(245, 158, 11);
+        doc.setLineWidth(0.75);
+        c.members.filter(m => m.group === 'top' || m.group === 'bot').forEach(m => {
+          doc.line(pX(m.x1), pY(m.y1), pX(m.x2), pY(m.y2));
+        });
+
+        // Cotas en PDF
+        doc.setDrawColor(148, 163, 184);
+        doc.setLineWidth(0.25);
+        doc.line(pX(0), boxBaseY + 4, pX(c.L), boxBaseY + 4);
+        doc.setTextColor(255, 255, 255);
+        doc.setFontSize(7.5);
+        doc.text(`Claro Total L = ${c.L.toFixed(2)} m`, pX(c.L / 2), boxBaseY + 8, { align: 'center' });
+
+        doc.setTextColor(251, 191, 36);
+        doc.text(`h = ${c.h.toFixed(2)} m`, pX(c.L) + 3, pY(c.h / 2) + 1);
+
+        // --- TABLA 1: DESPIECE DE CORTES POR CERCHA ---
+        y = 125;
+        doc.setTextColor(15, 23, 42);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(9.5);
+        doc.text('1. TABLA DE DESPIECE Y CORTES DE TALLER (POR 1 CERCHA)', margin, y);
+
+        doc.autoTable({
+          startY: y + 2,
+          margin: { left: margin, right: margin },
+          theme: 'grid',
+          headStyles: { fillColor: [30, 41, 59], textColor: 255, fontSize: 7.5, fontStyle: 'bold' },
+          bodyStyles: { fontSize: 7.5, textColor: [30, 41, 59], cellPadding: 1.8 },
+          alternateRowStyles: { fillColor: [248, 250, 252] },
+          head: [['Elemento Estructural', 'Perfil Comercial', 'Cant.', 'Largo Corte', 'Áng. Corte', 'Total ML']],
+          body: c.cutList.map(item => [
+            item.element,
+            item.profile,
+            item.qty.toString(),
+            `${item.length.toFixed(3)} m`,
+            `${item.angle.toFixed(1)}°`,
+            `${(item.qty * item.length).toFixed(2)} m`
+          ])
+        });
+
+        // --- TABLA 2: LISTA DE COMPRA COMERCIAL Y PRESUPUESTO ---
+        y = doc.lastAutoTable.finalY + 7;
+        doc.setTextColor(15, 23, 42);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(9.5);
+        doc.text(`2. LISTA DE COMPRA DE MATERIAL (TRAMOS 6.00 m) Y PRESUPUESTO (${c.qtyTrusses} CERCHAS)`, margin, y);
+
+        const bomBody = c.bomRows.map(r => [
+          `${r.role} — ${r.profile.name}`,
+          `${r.netM.toFixed(2)} m`,
+          `${r.wasteM.toFixed(2)} m`,
+          `${r.bars} pzas`,
+          `${r.weightKg.toFixed(1)} kg`,
+          formatMXN(r.subtotal)
+        ]);
+
+        if (c.extraCost > 0) {
+          bomBody.push([
+            'Consumibles de herrería, soldadura, placas y habilitado',
+            '—', '—', 'Global', '—',
+            formatMXN(c.extraCost)
+          ]);
+        }
+
+        doc.autoTable({
+          startY: y + 2,
+          margin: { left: margin, right: margin },
+          theme: 'grid',
+          headStyles: { fillColor: [30, 41, 59], textColor: 255, fontSize: 7.5, fontStyle: 'bold' },
+          bodyStyles: { fontSize: 7.5, textColor: [30, 41, 59], cellPadding: 2 },
+          footStyles: { fillColor: [15, 23, 42], textColor: 255, fontSize: 8, fontStyle: 'bold' },
+          alternateRowStyles: { fillColor: [248, 250, 252] },
+          columnStyles: {
+            1: { halign: 'right' },
+            2: { halign: 'right' },
+            3: { halign: 'center', fontStyle: 'bold' },
+            4: { halign: 'right' },
+            5: { halign: 'right', fontStyle: 'bold' }
+          },
+          head: [['Concepto / Perfil Comercial', 'Neto', `+${c.wastePct}% Merma`, 'Tramos 6m', 'Peso Total', 'Subtotal']],
+          body: bomBody,
+          foot: [[
+            `TOTAL DEL PROYECTO (${c.qtyTrusses} CERCHAS | ${formatMXN(c.totalProjectCost / c.qtyTrusses)} c/u)`,
+            '', '',
+            `${c.totalBars} tramos`,
+            `${Math.round(c.totalWeightKg)} kg`,
+            `${formatMXN(c.totalProjectCost)} MXN`
+          ]]
+        });
+
+        // --- NOTAS TÉCNICAS AL PIE ---
+        y = doc.lastAutoTable.finalY + 6;
+        if (y < 245) {
+          doc.setFillColor(255, 251, 235);
+          doc.setDrawColor(245, 158, 11);
+          doc.roundedRect(margin, y, contentW, 18, 2, 2, 'FD');
+          doc.setTextColor(146, 64, 14);
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(7.5);
+          doc.text('NOTAS TÉCNICAS DE FABRICACIÓN Y MONTAJE:', margin + 4, y + 5);
+          doc.setFont('helvetica', 'normal');
+          doc.setTextColor(68, 64, 60);
+          const splitAdvice = doc.splitTextToSize(
+            `• ${c.adviceText} • Aplicar primario anticorrosivo y esmalte industrial previo al montaje. Precios sujetos a variación del acero.`,
+            contentW - 8
+          );
+          doc.text(splitAdvice, margin + 4, y + 10);
+        }
+
+        // Pie de página
+        doc.setFontSize(7);
+        doc.setTextColor(100, 116, 139);
+        doc.text('Documento generado con Metal Factory MX — Calculador Estructural de Cerchas', pageW / 2, 270, { align: 'center' });
+
+        const cleanFileName = `Ficha_Cercha_${c.projectName.replace(/[^a-zA-Z0-9_-]/g, '_')}.pdf`;
+        doc.save(cleanFileName);
+        showToast(`PDF descargado: ${cleanFileName}`, 'success');
+      } catch (err) {
+        console.error('PDF error:', err);
+        showToast('Hubo un problema al generar el PDF. Revisa los datos ingresados.', 'error');
+      }
+    }
+
+    // =========================================================================
+    // 8. GESTIÓN DE PROYECTOS EN LOCALSTORAGE Y NAVEGACIÓN MÓVIL
+    // =========================================================================
+    const STORAGE_KEY = 'metalfactorymx_truss_projects_v1';
+
+    function saveCurrentProject() {
+      const c = currentCalc;
+      if (!c) return;
+      try {
+        const list = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        const snapshot = {
+          id: Date.now(),
+          date: new Date().toLocaleString('es-MX'),
+          projectName: c.projectName,
+          clientName: c.clientName,
+          type: c.type,
+          L: c.L,
+          h: c.h,
+          h1: c.h1,
+          N: c.N,
+          qtyTrusses: c.qtyTrusses,
+          spacingM: c.spacingM,
+          profileTop: document.getElementById('profileTop').value,
+          priceTop: document.getElementById('priceTop').value,
+          profileBot: document.getElementById('profileBot').value,
+          priceBot: document.getElementById('priceBot').value,
+          profileWeb: document.getElementById('profileWeb').value,
+          priceWeb: document.getElementById('priceWeb').value,
+          wastePct: c.wastePct,
+          extraCost: c.extraCost,
+          totalCost: c.totalProjectCost
+        };
+        list.unshift(snapshot);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(0, 25)));
+        showToast(`Proyecto "${c.projectName}" guardado en el dispositivo`, 'success');
+      } catch (e) {
+        showToast('No se pudo guardar en almacenamiento local.', 'error');
+      }
+    }
+
+    function openSavedProjectsModal() {
+      const list = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      if (list.length === 0) {
+        openModal('Proyectos Guardados', `
+          <div class="text-center py-6 space-y-2">
+            <p class="font-semibold text-slate-800">Aún no tienes proyectos guardados</p>
+            <p class="text-xs text-slate-500">Configura tu cercha y presiona el botón <strong>Guardar</strong> en la barra superior para conservar tus cotizaciones en este dispositivo.</p>
+          </div>
+        `);
+        return;
+      }
+
+      const itemsHtml = list.map(item => `
+        <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="font-bold text-slate-900 truncate">${item.projectName}</div>
+            <div class="text-xs text-slate-500 truncate">${item.clientName} • L=${item.L}m × h=${item.h}m (${item.qtyTrusses} pzas)</div>
+            <div class="text-[11px] font-mono text-emerald-700 font-bold mt-0.5">${formatMXN(item.totalCost)} MXN <span class="text-slate-400 font-normal">(${item.date})</span></div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="loadProject(${item.id})" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold">Cargar</button>
+            <button onclick="deleteProject(${item.id})" class="p-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700" title="Eliminar">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      openModal('Proyectos Guardados en Dispositivo', `<div class="space-y-2.5">${itemsHtml}</div>`);
+    }
+
+    function loadProject(id) {
+      const list = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      const p = list.find(x => x.id === id);
+      if (!p) return;
+
+      document.getElementById('projectName').value = p.projectName;
+      document.getElementById('clientName').value = p.clientName;
+      document.getElementById('trussType').value = p.type;
+      document.getElementById('spanL').value = p.L;
+      document.getElementById('heightH').value = p.h;
+      document.getElementById('heightH1').value = p.h1 || 0.5;
+      document.getElementById('numPanels').value = p.N;
+      document.getElementById('qtyTrusses').value = p.qtyTrusses;
+      document.getElementById('spacingM').value = p.spacingM;
+      document.getElementById('profileTop').value = p.profileTop;
+      document.getElementById('priceTop').value = p.priceTop;
+      document.getElementById('profileBot').value = p.profileBot;
+      document.getElementById('priceBot').value = p.priceBot;
+      document.getElementById('profileWeb').value = p.profileWeb;
+      document.getElementById('priceWeb').value = p.priceWeb;
+      document.getElementById('wastePct').value = p.wastePct;
+      document.getElementById('extraCost').value = p.extraCost;
+
+      onTrussTypeChange();
+      closeModal();
+      showToast(`Proyecto "${p.projectName}" cargado`, 'success');
+    }
+
+    function deleteProject(id) {
+      const list = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]').filter(x => x.id !== id);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      openSavedProjectsModal();
+    }
+
+    function resetDefaults() {
+      document.getElementById('projectName').value = 'Techumbre Nave Industrial 12m';
+      document.getElementById('clientName').value = 'Cliente General';
+      document.getElementById('trussType').value = 'gable_pratt';
+      document.getElementById('spanL').value = 12.00;
+      document.getElementById('heightH').value = 1.20;
+      document.getElementById('heightH1').value = 0.50;
+      document.getElementById('numPanels').value = 10;
+      document.getElementById('qtyTrusses').value = 4;
+      document.getElementById('spacingM').value = 5.00;
+      document.getElementById('wastePct').value = 10;
+      document.getElementById('extraCost').value = 1200;
+      populateProfileSelects();
+      onTrussTypeChange();
+      showToast('Valores restablecidos por defecto', 'info');
+    }
+
+    // Pestañas responsivas en móvil (< 1024px)
+    function switchMobileTab(tab) {
+      if (window.innerWidth >= 1024) return;
+      const panels = {
+        inputs: document.getElementById('panel-inputs'),
+        blueprint: document.getElementById('panel-blueprint'),
+        bom: document.getElementById('panel-bom')
+      };
+      const tabs = {
+        inputs: document.getElementById('tab-inputs'),
+        blueprint: document.getElementById('tab-blueprint'),
+        bom: document.getElementById('tab-bom')
+      };
+
+      Object.keys(panels).forEach(k => {
+        if (k === tab) {
+          panels[k].classList.remove('hidden');
+          tabs[k].className = 'py-2.5 px-2 flex items-center justify-center gap-1.5 border-b-2 border-amber-400 text-amber-400 bg-slate-900/60';
+        } else {
+          panels[k].classList.add('hidden');
+          tabs[k].className = 'py-2.5 px-2 flex items-center justify-center gap-1.5 border-b-2 border-transparent text-slate-400 hover:text-slate-200';
+        }
+      });
+    }
+
+    function syncResponsiveLayout() {
+      if (window.innerWidth >= 1024) {
+        document.getElementById('panel-inputs').classList.remove('hidden');
+        document.getElementById('panel-blueprint').classList.remove('hidden');
+        document.getElementById('panel-bom').classList.remove('hidden');
+      } else {
+        // Mantener activa la pestaña seleccionada en móvil
+        const activeTab = ['inputs', 'blueprint', 'bom'].find(k =>
+          document.getElementById('tab-' + k).classList.contains('text-amber-400')
+        ) || 'inputs';
+        switchMobileTab(activeTab);
+      }
+    }
+
+    // Modal y Notificaciones Toast
+    function openModal(title, htmlContent) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-content').innerHTML = htmlContent;
+      const backdrop = document.getElementById('modal-backdrop');
+      backdrop.classList.remove('hidden');
+      backdrop.classList.add('flex');
+    }
+
+    function closeModal() {
+      const backdrop = document.getElementById('modal-backdrop');
+      backdrop.classList.add('hidden');
+      backdrop.classList.remove('flex');
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-emerald-900 border-emerald-500 text-emerald-100',
+        error: 'bg-rose-900 border-rose-500 text-rose-100',
+        info: 'bg-slate-900 border-sky-500 text-slate-100'
+      };
+      const el = document.createElement('div');
+      el.className = `px-4 py-3 rounded-xl border shadow-xl text-xs font-semibold flex items-center gap-2 transition-all duration-300 ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    // Arranque de la aplicación
+    window.addEventListener('DOMContentLoaded', () => {
+      initPWA();
+      populateProfileSelects();
+      onTrussTypeChange();
+      syncResponsiveLayout();
+      window.addEventListener('resize', syncResponsiveLayout);
+    });
+  </script>
+</body>
+</html>
