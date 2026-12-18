@@ -119,7 +119,7 @@
               METAL FACTORY <span class="text-amber-400">MX</span>
             </h1>
             <span class="hidden sm:inline-block text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-slate-800 text-sky-400 border border-slate-700">
-              INGENIERÍA v2.4
+              INGENIERÍA v5.0
             </span>
           </div>
           <p class="text-xs text-slate-400 mt-0.5">Calculador Estructural de Cerchas y Armaduras</p>
@@ -374,6 +374,86 @@
           </div>
         </div>
       </div>
+
+      <!-- Tarjeta 4: Cargas de Diseño y Propiedades del Acero (v5.0) -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="bg-slate-800 text-white px-4 py-2.5 flex items-center justify-between">
+          <h2 class="text-xs font-bold uppercase tracking-wider flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-rose-400"></span>
+            Cargas de Diseño y Acero (NTC / AISC)
+          </h2>
+          <span id="badge-stability" class="text-[10px] font-mono bg-emerald-900/80 text-emerald-300 px-2 py-0.5 rounded border border-emerald-700/60">m+3=2n OK</span>
+        </div>
+
+        <div class="p-4 space-y-3">
+          <!-- Tipo de Acero y Cubierta rápida -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Grado del Acero (Fy)</label>
+              <select id="steelGrade" onchange="recalculate()"
+                class="w-full px-2.5 py-2 text-xs font-semibold bg-slate-50 border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-sky-500">
+                <option value="2530">Acero A36 (Fy = 2,530 kg/cm²)</option>
+                <option value="3230" selected>PTR A500 Gr. B (Fy = 3,230 kg/cm²)</option>
+                <option value="3515">Acero A572 Gr. 50 (Fy = 3,515 kg/cm²)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Cubierta (Carga Muerta)</label>
+              <select id="roofPreset" onchange="onRoofPresetChange()"
+                class="w-full px-2.5 py-2 text-xs font-semibold bg-slate-50 border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-sky-500">
+                <option value="18" selected>Lámina Galv. + Polines (~18 kg/m²)</option>
+                <option value="28">Multipanel / Panel Aislado (~28 kg/m²)</option>
+                <option value="45">Cubierta Pesada + Instal. (~45 kg/m²)</option>
+                <option value="custom">Personalizada...</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Cargas en kg/m² -->
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">C. Muerta (CM)</label>
+              <div class="relative">
+                <input type="number" id="loadDead" value="18" step="2" min="0" max="300" oninput="onManualLoadInput()"
+                  class="w-full pl-2.5 pr-9 py-1.5 text-xs font-mono font-bold bg-slate-50 border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-sky-500" />
+                <span class="absolute right-2 top-2 text-[10px] font-mono text-slate-400">kg/m²</span>
+              </div>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">C. Viva (CV)</label>
+              <div class="relative">
+                <input type="number" id="loadLive" value="40" step="5" min="0" max="300" oninput="recalculate()"
+                  class="w-full pl-2.5 pr-9 py-1.5 text-xs font-mono font-bold bg-slate-50 border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-sky-500" />
+                <span class="absolute right-2 top-2 text-[10px] font-mono text-slate-400">kg/m²</span>
+              </div>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Viento / Sismo</label>
+              <div class="relative">
+                <input type="number" id="loadWind" value="30" step="5" min="0" max="250" oninput="recalculate()"
+                  class="w-full pl-2.5 pr-9 py-1.5 text-xs font-mono font-bold bg-slate-50 border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-sky-500" />
+                <span class="absolute right-2 top-2 text-[10px] font-mono text-slate-400">kg/m²</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Arriostramiento lateral (Lb) y resumen carga lineal -->
+          <div class="grid grid-cols-2 gap-3 pt-1 border-t border-slate-100 items-center">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Arriostramiento Polines Lb (m)</label>
+              <div class="relative">
+                <input type="number" id="bracingLb" value="1.50" step="0.10" min="0.40" max="10" oninput="recalculate()"
+                  class="w-full pl-3 pr-7 py-1.5 text-xs font-mono font-bold bg-slate-50 border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-sky-500" title="Separación entre polines o contraventeos laterales en la cuerda superior" />
+                <span class="absolute right-2.5 top-2 text-[10px] font-mono text-slate-400">m</span>
+              </div>
+            </div>
+            <div class="bg-slate-100 rounded-xl px-3 py-2 text-[11px] font-mono text-slate-600 leading-snug">
+              <div>Carga Diseño: <strong id="preview-qu" class="text-slate-900">0 kg/m</strong></div>
+              <div>Reacción Apoyo: <strong id="preview-reaction" class="text-sky-700">0 kgf</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- COLUMNA DERECHA: PLANO VECTORIAL, ANÁLISIS ESTRUCTURAL Y BOM (7 columnas en desktop) -->
@@ -382,45 +462,58 @@
       <!-- SECCIÓN PLANO Y SEMÁFORO ESTRUCTURAL -->
       <section id="panel-blueprint" class="space-y-4">
 
-        <!-- Semáforo Estructural + KPIs Rápidos -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <!-- Semáforo Estructural + KPIs Rápidos (v5.0) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+          <!-- Resistencia Máxima D/C -->
+          <div id="card-dc" class="bg-white rounded-2xl p-3.5 shadow-sm border-l-4 border-emerald-500 border-t border-r border-b border-slate-200">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-bold uppercase text-slate-500">Uso Máx (D/C)</span>
+              <span id="badge-dc-status" class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">PASA</span>
+            </div>
+            <div class="mt-1 flex items-baseline gap-1.5">
+              <span id="kpi-dc" class="text-xl font-extrabold font-mono text-slate-900">0%</span>
+              <span class="text-[11px] text-slate-500 truncate" id="kpi-dc-member">Cuerda Sup.</span>
+            </div>
+            <p id="kpi-dc-desc" class="text-[10px] text-slate-600 mt-1 leading-tight">Verificación tracción y pandeo.</p>
+          </div>
+
+          <!-- Flecha Real vs Límite -->
+          <div id="card-deflection" class="bg-white rounded-2xl p-3.5 shadow-sm border-l-4 border-sky-500 border-t border-r border-b border-slate-200">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-bold uppercase text-slate-500">Flecha Servicio</span>
+              <span id="badge-defl-status" class="text-[10px] font-mono px-2 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200">L/240</span>
+            </div>
+            <div class="mt-1 flex items-baseline gap-1.5">
+              <span id="kpi-deflection" class="text-xl font-extrabold font-mono text-sky-700">0.0 cm</span>
+              <span class="text-[11px] text-slate-500" id="kpi-deflection-lim">/ 5.0 cm</span>
+            </div>
+            <p class="text-[10px] text-slate-600 mt-1 leading-tight">Contraflecha: <strong id="kpi-camber" class="text-slate-800">4.0 cm</strong> (<span id="camber-ratio">L/300</span>)</p>
+          </div>
+
           <!-- Indicador L/h -->
           <div id="card-slenderness" class="bg-white rounded-2xl p-3.5 shadow-sm border-l-4 border-emerald-500 border-t border-r border-b border-slate-200">
             <div class="flex items-center justify-between">
-              <span class="text-[11px] font-bold uppercase text-slate-500">Esbeltez (L / h)</span>
+              <span class="text-[10px] font-bold uppercase text-slate-500">Esbeltez (L/h)</span>
               <span id="badge-status" class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">ÓPTIMO</span>
             </div>
-            <div class="mt-1 flex items-baseline gap-2">
-              <span id="kpi-lh" class="text-2xl font-extrabold font-mono text-slate-900">10.0</span>
-              <span class="text-xs text-slate-500">relación</span>
+            <div class="mt-1 flex items-baseline gap-1.5">
+              <span id="kpi-lh" class="text-xl font-extrabold font-mono text-slate-900">10.0</span>
+              <span class="text-[11px] text-slate-500">relación</span>
             </div>
-            <p id="kpi-lh-desc" class="text-[11px] text-slate-600 mt-1 leading-tight">Rigidez adecuada (L/h ≤ 12).</p>
-          </div>
-
-          <!-- Contraflecha Recomendada -->
-          <div class="bg-white rounded-2xl p-3.5 shadow-sm border-l-4 border-sky-500 border-t border-r border-b border-slate-200">
-            <div class="flex items-center justify-between">
-              <span class="text-[11px] font-bold uppercase text-slate-500">Contraflecha Taller</span>
-              <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200" id="camber-ratio">L/300</span>
-            </div>
-            <div class="mt-1 flex items-baseline gap-2">
-              <span id="kpi-camber" class="text-2xl font-extrabold font-mono text-sky-700">4.0 cm</span>
-              <span class="text-xs text-slate-500">al centro</span>
-            </div>
-            <p class="text-[11px] text-slate-600 mt-1 leading-tight">Dar curvatura ascendente al puntear.</p>
+            <p id="kpi-lh-desc" class="text-[10px] text-slate-600 mt-1 leading-tight">Rigidez adecuada (L/h ≤ 12).</p>
           </div>
 
           <!-- Área Cubierta y Peso Total -->
           <div class="bg-white rounded-2xl p-3.5 shadow-sm border-l-4 border-amber-500 border-t border-r border-b border-slate-200">
             <div class="flex items-center justify-between">
-              <span class="text-[11px] font-bold uppercase text-slate-500">Peso Acero Total</span>
+              <span class="text-[10px] font-bold uppercase text-slate-500">Peso Acero</span>
               <span id="kpi-area" class="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">180 m²</span>
             </div>
-            <div class="mt-1 flex items-baseline gap-2">
-              <span id="kpi-weight" class="text-2xl font-extrabold font-mono text-slate-900">642 kg</span>
-              <span class="text-xs text-slate-500" id="kpi-weight-unit">(160 kg/c.u.)</span>
+            <div class="mt-1 flex items-baseline gap-1.5">
+              <span id="kpi-weight" class="text-xl font-extrabold font-mono text-slate-900">642 kg</span>
+              <span class="text-[11px] text-slate-500" id="kpi-weight-unit">(160/c.u.)</span>
             </div>
-            <p class="text-[11px] text-slate-600 mt-1 leading-tight">Incluye tramos completos con merma.</p>
+            <p class="text-[10px] text-slate-600 mt-1 leading-tight">Tramos completos con merma.</p>
           </div>
         </div>
 
@@ -431,10 +524,16 @@
               <span class="w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span>
               <h3 class="text-xs font-bold uppercase tracking-wider text-slate-200">Plano de Elevación y Cotas Técnicas</h3>
             </div>
-            <div class="flex items-center gap-3 text-[11px] font-mono text-slate-400">
-              <span class="flex items-center gap-1"><i class="inline-block w-2.5 h-1 bg-amber-400"></i> Cuerdas</span>
-              <span class="flex items-center gap-1"><i class="inline-block w-2.5 h-1 bg-sky-400"></i> Celosía</span>
-              <span class="flex items-center gap-1"><i class="inline-block w-2.5 h-0.5 border-b border-dashed border-emerald-400"></i> Contraflecha</span>
+            <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono">
+              <div id="svg-legend" class="flex items-center gap-2.5 text-slate-400">
+                <span class="flex items-center gap-1"><i class="inline-block w-2.5 h-1 bg-amber-400"></i> Cuerdas</span>
+                <span class="flex items-center gap-1"><i class="inline-block w-2.5 h-1 bg-sky-400"></i> Celosía</span>
+                <span class="flex items-center gap-1"><i class="inline-block w-2.5 h-0.5 border-b border-dashed border-emerald-400"></i> Contraflecha</span>
+              </div>
+              <button id="btn-stress-mode" onclick="toggleStressMode()"
+                class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 border border-sky-500/40 text-[10px] font-bold transition active:scale-95">
+                Mapa de Esfuerzos: OFF
+              </button>
             </div>
           </div>
 
@@ -451,6 +550,98 @@
             <span id="structural-advice-text">Verifica que los nudos de celosía coincidan con las correas (polines) superiores para evitar flexión local en la cuerda superior.</span>
           </div>
         </div>
+
+        <!-- Tabla de Verificación Estructural por Grupo (Análisis Matricial 2D - v5.0) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-slate-800 text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-xs font-bold uppercase tracking-wider flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-rose-400"></span>
+                Verificación de Resistencia y Pandeo (Análisis Matricial 2D)
+              </h3>
+              <p id="struct-summary-note" class="text-[10px] font-mono text-slate-300 mt-0.5">Reacciones, fuerza axial crítica y revisión NTC/AISC</p>
+            </div>
+            <span id="struct-overall-badge" class="text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">ESTRUCTURA OK</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-100 text-slate-600 border-b border-slate-200 uppercase text-[10px] font-bold">
+                  <th class="py-2 px-3">Grupo / Perfil</th>
+                  <th class="py-2 px-2 text-center">Trabajo</th>
+                  <th class="py-2 px-2 text-right">Fuerza Máx</th>
+                  <th class="py-2 px-2 text-right">Capacidad φPn</th>
+                  <th class="py-2 px-2 text-center">KL/r</th>
+                  <th class="py-2 px-2 text-center">Uso D/C</th>
+                  <th class="py-2 px-2 text-center">Estatus</th>
+                </tr>
+              </thead>
+              <tbody id="structural-tbody" class="divide-y divide-slate-100 font-mono text-slate-700">
+                <!-- Filas dinámicas -->
+              </tbody>
+            </table>
+          </div>
+          <div class="px-4 py-2.5 bg-amber-50/70 border-t border-amber-200/80 text-[11px] text-amber-950 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
+            <span id="weld-estimate-note" class="font-mono font-semibold">Soldadura E7018 (3/16") mín. nudo crítico: —</span>
+            <span class="text-[10px] text-amber-800">* Predimensionamiento orientativo; obra real requiere firma de DRO/Estructurista.</span>
+          </div>
+        </div>
+
+        <!-- Simulador Animado de Armado en Canvas HTML5 (v3.0) -->
+        <div class="bg-slate-900 rounded-2xl shadow-md border border-slate-800 overflow-hidden">
+          <div class="px-4 py-2.5 bg-slate-950 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-200">Simulador de Armado Paso a Paso (Canvas)</h3>
+            </div>
+            <div class="flex items-center gap-2 text-[11px] font-mono">
+              <span id="asm-step-badge" class="px-2 py-0.5 rounded bg-slate-800 text-amber-300 border border-slate-700">Pieza 0 / 0</span>
+              <select id="asm-speed" onchange="updateAssemblySpeed()" class="bg-slate-800 text-slate-200 border border-slate-700 rounded px-1.5 py-0.5 text-[11px] outline-none">
+                <option value="1200">0.5x</option>
+                <option value="650" selected>1x</option>
+                <option value="320">2x</option>
+                <option value="140">4x</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Lienzo Canvas -->
+          <div class="blueprint-bg p-2 sm:p-3 flex flex-col items-center justify-center relative">
+            <canvas id="assembly-canvas" width="860" height="320" class="w-full h-auto max-h-[300px] rounded-lg"></canvas>
+          </div>
+
+          <!-- Barra de Progreso y Controles -->
+          <div class="px-4 py-3 bg-slate-900 border-t border-slate-800 space-y-2.5">
+            <div class="flex items-center gap-3">
+              <input id="asm-slider" type="range" min="0" max="1" value="0" oninput="onAssemblySlider(this.value)"
+                class="flex-1 accent-amber-500 cursor-pointer h-1.5 bg-slate-700 rounded-lg" />
+              <span id="asm-pct" class="text-[11px] font-mono text-emerald-400 w-10 text-right">0%</span>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <button onclick="asmReset()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition active:scale-95" title="Reiniciar armado">
+                  ⟲ Reiniciar
+                </button>
+                <button onclick="asmPrev()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition active:scale-95" title="Pieza anterior">
+                  ◀ Anterior
+                </button>
+                <button id="asm-play-btn" onclick="asmTogglePlay()" class="px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold transition active:scale-95">
+                  ▶ Armar Cercha
+                </button>
+                <button onclick="asmNext()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition active:scale-95" title="Siguiente pieza">
+                  Siguiente ▶
+                </button>
+                <button onclick="asmComplete()" class="px-2.5 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 text-xs font-semibold border border-emerald-500/40 transition active:scale-95" title="Mostrar todo armado">
+                  ✔ Todo
+                </button>
+              </div>
+              <div id="asm-current-info" class="text-[11px] font-mono text-slate-300 truncate max-w-full sm:max-w-[320px]">
+                Listo para iniciar secuencia de armado.
+              </div>
+            </div>
+          </div>
+        </div>
       </section>
 
       <!-- SECCIÓN DESPIECE DE CORTES Y LISTA DE COMPRA (BOM) -->
@@ -459,10 +650,13 @@
         <!-- Tabla 1: Despiece Exacto de Cortes por Cercha -->
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
           <div class="bg-slate-800 text-white px-4 py-2.5 flex items-center justify-between">
-            <h3 class="text-xs font-bold uppercase tracking-wider flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-              Tabla de Despiece y Cortes (Por 1 Cercha)
-            </h3>
+            <div>
+              <h3 class="text-xs font-bold uppercase tracking-wider flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                Tabla de Despiece y Cortes (Por 1 Cercha)
+              </h3>
+              <p id="cutlist-deduction-note" class="text-[10px] font-mono text-slate-300 mt-0.5">Incluye descuento de cuerdas y contraflecha</p>
+            </div>
             <span id="total-pieces-badge" class="text-[11px] font-mono bg-slate-700 text-amber-300 px-2 py-0.5 rounded">0 piezas</span>
           </div>
           <div class="overflow-x-auto">
@@ -553,23 +747,61 @@
     // 1. BASE DE DATOS DE PERFILES COMERCIALES EN MÉXICO (Pesos reales kg/m)
     // =========================================================================
     const STEEL_PROFILES = [
-      { id: 'ptr_15x15_14', name: 'PTR 1½" × 1½" Cal. 14 (1.9 mm)', weight: 2.21, defaultPrice: 310 },
-      { id: 'ptr_2x2_14',   name: 'PTR 2" × 2" Cal. 14 (1.9 mm)',   weight: 2.98, defaultPrice: 420 },
-      { id: 'ptr_2x2_11',   name: 'PTR 2" × 2" Cal. 11 (3.0 mm)',   weight: 4.55, defaultPrice: 640 },
-      { id: 'ptr_3x2_14',   name: 'PTR 3" × 2" Cal. 14 (1.9 mm)',   weight: 3.76, defaultPrice: 530 },
-      { id: 'ptr_3x2_11',   name: 'PTR 3" × 2" Cal. 11 (3.0 mm)',   weight: 5.75, defaultPrice: 810 },
-      { id: 'ptr_3x3_11',   name: 'PTR 3" × 3" Cal. 11 (3.0 mm)',   weight: 6.96, defaultPrice: 980 },
-      { id: 'ptr_4x2_11',   name: 'PTR 4" × 2" Cal. 11 (3.0 mm)',   weight: 6.96, defaultPrice: 990 },
-      { id: 'monten_4_14',  name: 'Montén C 4" × 2" Cal. 14',       weight: 3.56, defaultPrice: 460 },
-      { id: 'monten_6_14',  name: 'Montén C 6" × 2" Cal. 14',       weight: 4.52, defaultPrice: 590 },
-      { id: 'monten_6_12',  name: 'Montén C 6" × 2½" Cal. 12',      weight: 6.85, defaultPrice: 890 },
-      { id: 'ang_15_316',   name: 'Ángulo 1½" × 1½" × 3/16"',       weight: 2.68, defaultPrice: 370 },
-      { id: 'ang_2_316',    name: 'Ángulo 2" × 2" × 3/16"',         weight: 3.63, defaultPrice: 495 },
-      { id: 'ang_2_14',     name: 'Ángulo 2" × 2" × 1/4"',          weight: 4.75, defaultPrice: 650 }
+      { id: 'ptr_15x15_14', name: 'PTR 1½" × 1½" Cal. 14 (1.9 mm)', weight: 2.21, heightMm: 38.1,  areaCm2: 2.75, ixCm4: 6.0,   rxCm: 1.48, ryCm: 1.48, defaultPrice: 310 },
+      { id: 'ptr_2x2_14',   name: 'PTR 2" × 2" Cal. 14 (1.9 mm)',   weight: 2.98, heightMm: 50.8,  areaCm2: 3.72, ixCm4: 14.8,  rxCm: 2.00, ryCm: 2.00, defaultPrice: 420 },
+      { id: 'ptr_2x2_11',   name: 'PTR 2" × 2" Cal. 11 (3.0 mm)',   weight: 4.55, heightMm: 50.8,  areaCm2: 5.74, ixCm4: 21.9,  rxCm: 1.96, ryCm: 1.96, defaultPrice: 640 },
+      { id: 'ptr_3x2_14',   name: 'PTR 3" × 2" Cal. 14 (1.9 mm)',   weight: 3.76, heightMm: 76.2,  areaCm2: 4.68, ixCm4: 38.7,  rxCm: 2.87, ryCm: 2.10, defaultPrice: 530 },
+      { id: 'ptr_3x2_11',   name: 'PTR 3" × 2" Cal. 11 (3.0 mm)',   weight: 5.75, heightMm: 76.2,  areaCm2: 7.26, ixCm4: 58.2,  rxCm: 2.83, ryCm: 2.05, defaultPrice: 810 },
+      { id: 'ptr_3x3_11',   name: 'PTR 3" × 3" Cal. 11 (3.0 mm)',   weight: 6.96, heightMm: 76.2,  areaCm2: 8.78, ixCm4: 78.6,  rxCm: 2.99, ryCm: 2.99, defaultPrice: 980 },
+      { id: 'ptr_4x2_11',   name: 'PTR 4" × 2" Cal. 11 (3.0 mm)',   weight: 6.96, heightMm: 101.6, areaCm2: 8.78, ixCm4: 117.8, rxCm: 3.66, ryCm: 2.12, defaultPrice: 990 },
+      { id: 'monten_4_14',  name: 'Montén C 4" × 2" Cal. 14',       weight: 3.56, heightMm: 101.6, areaCm2: 4.29, ixCm4: 66.4,  rxCm: 3.94, ryCm: 1.83, defaultPrice: 460 },
+      { id: 'monten_6_14',  name: 'Montén C 6" × 2" Cal. 14',       weight: 4.52, heightMm: 152.4, areaCm2: 5.25, ixCm4: 168.1, rxCm: 5.66, ryCm: 1.83, defaultPrice: 590 },
+      { id: 'monten_6_12',  name: 'Montén C 6" × 2½" Cal. 12',      weight: 6.85, heightMm: 152.4, areaCm2: 7.95, ixCm4: 274.6, rxCm: 5.88, ryCm: 2.29, defaultPrice: 890 },
+      { id: 'ang_15_316',   name: 'Ángulo 1½" × 1½" × 3/16"',       weight: 2.68, heightMm: 38.1,  areaCm2: 3.40, ixCm4: 4.6,   rxCm: 1.16, ryCm: 0.74, defaultPrice: 370 },
+      { id: 'ang_2_316',    name: 'Ángulo 2" × 2" × 3/16"',         weight: 3.63, heightMm: 50.8,  areaCm2: 4.61, ixCm4: 11.3,  rxCm: 1.57, ryCm: 1.00, defaultPrice: 495 },
+      { id: 'ang_2_14',     name: 'Ángulo 2" × 2" × 1/4"',          weight: 4.75, heightMm: 50.8,  areaCm2: 6.05, ixCm4: 14.5,  rxCm: 1.55, ryCm: 0.99, defaultPrice: 650 }
     ];
 
     // Estado global calculado para reutilizar en SVG y PDF
     let currentCalc = null;
+    let stressViewMode = false;
+
+    function onRoofPresetChange() {
+      const val = document.getElementById('roofPreset').value;
+      if (val !== 'custom') {
+        document.getElementById('loadDead').value = val;
+        recalculate();
+      }
+    }
+
+    function onManualLoadInput() {
+      document.getElementById('roofPreset').value = 'custom';
+      recalculate();
+    }
+
+    function toggleStressMode() {
+      stressViewMode = !stressViewMode;
+      const btn = document.getElementById('btn-stress-mode');
+      const legend = document.getElementById('svg-legend');
+      if (stressViewMode) {
+        btn.textContent = 'Mapa de Esfuerzos: ON';
+        btn.className = 'px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white border border-rose-400 text-[10px] font-bold transition active:scale-95';
+        legend.innerHTML = `
+          <span class="flex items-center gap-1"><i class="inline-block w-2.5 h-1 bg-sky-400"></i> Tracción (+)</span>
+          <span class="flex items-center gap-1"><i class="inline-block w-2.5 h-1 bg-orange-400"></i> Compresión (-)</span>
+          <span class="flex items-center gap-1"><i class="inline-block w-2.5 h-1 bg-rose-500"></i> Falla (&gt;100%)</span>
+        `;
+      } else {
+        btn.textContent = 'Mapa de Esfuerzos: OFF';
+        btn.className = 'px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 border border-sky-500/40 text-[10px] font-bold transition active:scale-95';
+        legend.innerHTML = `
+          <span class="flex items-center gap-1"><i class="inline-block w-2.5 h-1 bg-amber-400"></i> Cuerdas</span>
+          <span class="flex items-center gap-1"><i class="inline-block w-2.5 h-1 bg-sky-400"></i> Celosía</span>
+          <span class="flex items-center gap-1"><i class="inline-block w-2.5 h-0.5 border-b border-dashed border-emerald-400"></i> Contraflecha</span>
+        `;
+      }
+      renderBlueprintSVG();
+    }
     let deferredInstallPrompt = null;
 
     // =========================================================================
@@ -677,7 +909,7 @@
       const profile = STEEL_PROFILES.find(p => p.id === profileId);
       if (profile) {
         document.getElementById(cfg.price).value = profile.defaultPrice;
-        document.getElementById(cfg.weight).textContent = `${profile.weight.toFixed(2)} kg/m`;
+        document.getElementById(cfg.weight).textContent = `${profile.weight.toFixed(2)} kg/m | Alt: ${profile.heightMm.toFixed(1)} mm`;
       }
       if (triggerCalc) recalculate();
     }
@@ -768,142 +1000,7 @@
         const priceBot = Math.max(0, parseFloat(document.getElementById('priceBot').value) || 0);
         const priceWeb = Math.max(0, parseFloat(document.getElementById('priceWeb').value) || 0);
 
-        // --- Cálculos Geométricos por Tipo ---
-        const dx = L / N; // Ancho de cada panel horizontal
-        const nodesTop = [];
-        const nodesBot = [];
-        const members = []; // { group: 'top'|'bot'|'vertical'|'diagonal', label, x1, y1, x2, y2, length, angleDeg }
-
-        let slopeAngleDeg = 0;
-
-        if (type === 'flat_pratt' || type === 'flat_warren') {
-          slopeAngleDeg = 0;
-          for (let i = 0; i <= N; i++) {
-            const x = i * dx;
-            nodesBot.push({ x, y: 0 });
-            nodesTop.push({ x, y: h });
-          }
-
-          // Cuerdas superior e inferior por segmento (y longitud continua total)
-          for (let i = 0; i < N; i++) {
-            members.push({ group: 'top', label: 'Cuerda Superior', x1: nodesTop[i].x, y1: h, x2: nodesTop[i+1].x, y2: h, length: dx, angleDeg: 0 });
-            members.push({ group: 'bot', label: 'Cuerda Inferior', x1: nodesBot[i].x, y1: 0, x2: nodesBot[i+1].x, y2: 0, length: dx, angleDeg: 0 });
-          }
-
-          if (type === 'flat_pratt') {
-            // Montantes verticales en todos los nodos
-            for (let i = 0; i <= N; i++) {
-              members.push({ group: 'vertical', label: 'Montante Vertical', x1: nodesBot[i].x, y1: 0, x2: nodesTop[i].x, y2: h, length: h, angleDeg: 90 });
-            }
-            // Diagonales tipo Pratt (apuntan hacia el centro desde arriba hacia abajo)
-            const half = N / 2;
-            const diagLen = Math.hypot(dx, h);
-            const diagAng = Math.atan2(h, dx) * (180 / Math.PI);
-            for (let i = 0; i < N; i++) {
-              if (i < half) {
-                members.push({ group: 'diagonal', label: 'Diagonal Pratt', x1: nodesTop[i].x, y1: h, x2: nodesBot[i+1].x, y2: 0, length: diagLen, angleDeg: diagAng });
-              } else {
-                members.push({ group: 'diagonal', label: 'Diagonal Pratt', x1: nodesBot[i].x, y1: 0, x2: nodesTop[i+1].x, y2: h, length: diagLen, angleDeg: diagAng });
-              }
-            }
-          } else {
-            // Tipo Warren: zig-zag sin montantes (excepto extremos opcionales)
-            const diagLen = Math.hypot(dx, h);
-            const diagAng = Math.atan2(h, dx) * (180 / Math.PI);
-            members.push({ group: 'vertical', label: 'Montante Extremo', x1: 0, y1: 0, x2: 0, y2: h, length: h, angleDeg: 90 });
-            members.push({ group: 'vertical', label: 'Montante Extremo', x1: L, y1: 0, x2: L, y2: h, length: h, angleDeg: 90 });
-            for (let i = 0; i < N; i++) {
-              if (i % 2 === 0) {
-                members.push({ group: 'diagonal', label: 'Diagonal Warren', x1: nodesBot[i].x, y1: 0, x2: nodesTop[i+1].x, y2: h, length: diagLen, angleDeg: diagAng });
-              } else {
-                members.push({ group: 'diagonal', label: 'Diagonal Warren', x1: nodesTop[i].x, y1: h, x2: nodesBot[i+1].x, y2: 0, length: diagLen, angleDeg: diagAng });
-              }
-            }
-          }
-        }
-        else if (type === 'gable_pratt' || type === 'gable_fink') {
-          const halfSpan = L / 2;
-          const halfN = N / 2;
-          slopeAngleDeg = Math.atan2(h, halfSpan) * (180 / Math.PI);
-
-          for (let i = 0; i <= N; i++) {
-            const x = i * dx;
-            const distFromCenter = Math.abs(halfSpan - x);
-            const yTop = h * (1 - distFromCenter / halfSpan);
-            nodesBot.push({ x, y: 0 });
-            nodesTop.push({ x, y: yTop });
-          }
-
-          // Cuerdas
-          const segTopLen = Math.hypot(dx, h / halfN);
-          for (let i = 0; i < N; i++) {
-            members.push({ group: 'top', label: 'Cuerda Superior (Faldón)', x1: nodesTop[i].x, y1: nodesTop[i].y, x2: nodesTop[i+1].x, y2: nodesTop[i+1].y, length: segTopLen, angleDeg: slopeAngleDeg });
-            members.push({ group: 'bot', label: 'Cuerda Inferior (Tirante)', x1: nodesBot[i].x, y1: 0, x2: nodesBot[i+1].x, y2: 0, length: dx, angleDeg: 0 });
-          }
-
-          if (type === 'gable_pratt') {
-            // Montantes verticales interiores (1 a N-1)
-            for (let i = 1; i < N; i++) {
-              const vLen = nodesTop[i].y;
-              members.push({ group: 'vertical', label: i === halfN ? 'Pendolón Central' : `Montante V${i <= halfN ? i : N - i}`, x1: nodesBot[i].x, y1: 0, x2: nodesTop[i].x, y2: vLen, length: vLen, angleDeg: 90 });
-            }
-            // Diagonales Pratt (bajan hacia el centro desde i=1 hasta halfN-1)
-            for (let i = 1; i < halfN; i++) {
-              const dLen = Math.hypot(dx, nodesTop[i].y);
-              const dAng = Math.atan2(nodesTop[i].y, dx) * (180 / Math.PI);
-              // Izquierda
-              members.push({ group: 'diagonal', label: `Diagonal D${i}`, x1: nodesTop[i].x, y1: nodesTop[i].y, x2: nodesBot[i+1].x, y2: 0, length: dLen, angleDeg: dAng });
-              // Derecha (espejo)
-              const rIdx = N - i;
-              members.push({ group: 'diagonal', label: `Diagonal D${i}`, x1: nodesTop[rIdx].x, y1: nodesTop[rIdx].y, x2: nodesBot[rIdx-1].x, y2: 0, length: dLen, angleDeg: dAng });
-            }
-          } else {
-            // Tipo Fink / Howe (Diagonales suben hacia cumbrera desde abajo)
-            for (let i = 1; i < N; i++) {
-              const vLen = nodesTop[i].y;
-              members.push({ group: 'vertical', label: i === halfN ? 'Pendolón Central' : `Montante V${i <= halfN ? i : N - i}`, x1: nodesBot[i].x, y1: 0, x2: nodesTop[i].x, y2: vLen, length: vLen, angleDeg: 90 });
-            }
-            for (let i = 1; i < halfN; i++) {
-              const dLen = Math.hypot(dx, nodesTop[i+1].y);
-              const dAng = Math.atan2(nodesTop[i+1].y, dx) * (180 / Math.PI);
-              // Izquierda
-              members.push({ group: 'diagonal', label: `Diagonal Howe D${i}`, x1: nodesBot[i].x, y1: 0, x2: nodesTop[i+1].x, y2: nodesTop[i+1].y, length: dLen, angleDeg: dAng });
-              // Derecha
-              const rIdx = N - i;
-              members.push({ group: 'diagonal', label: `Diagonal Howe D${i}`, x1: nodesBot[rIdx].x, y1: 0, x2: nodesTop[rIdx-1].x, y2: nodesTop[rIdx-1].y, length: dLen, angleDeg: dAng });
-            }
-          }
-        }
-        else if (type === 'mono_slope') {
-          const hHigh = h;
-          const hLow = Math.min(h1, hHigh - 0.05);
-          slopeAngleDeg = Math.atan2(hHigh - hLow, L) * (180 / Math.PI);
-
-          for (let i = 0; i <= N; i++) {
-            const x = i * dx;
-            const yTop = hLow + ((hHigh - hLow) * (x / L));
-            nodesBot.push({ x, y: 0 });
-            nodesTop.push({ x, y: yTop });
-          }
-
-          const segTopLen = Math.hypot(dx, (hHigh - hLow) / N);
-          for (let i = 0; i < N; i++) {
-            members.push({ group: 'top', label: 'Cuerda Superior Inclinada', x1: nodesTop[i].x, y1: nodesTop[i].y, x2: nodesTop[i+1].x, y2: nodesTop[i+1].y, length: segTopLen, angleDeg: slopeAngleDeg });
-            members.push({ group: 'bot', label: 'Cuerda Inferior Horizontal', x1: nodesBot[i].x, y1: 0, x2: nodesBot[i+1].x, y2: 0, length: dx, angleDeg: 0 });
-          }
-
-          for (let i = 0; i <= N; i++) {
-            members.push({ group: 'vertical', label: `Montante V${i+1}`, x1: nodesBot[i].x, y1: 0, x2: nodesTop[i].x, y2: nodesTop[i].y, length: nodesTop[i].y, angleDeg: 90 });
-          }
-
-          for (let i = 0; i < N; i++) {
-            const dLen = Math.hypot(dx, nodesTop[i+1].y);
-            const dAng = Math.atan2(nodesTop[i+1].y, dx) * (180 / Math.PI);
-            members.push({ group: 'diagonal', label: `Diagonal D${i+1}`, x1: nodesBot[i].x, y1: 0, x2: nodesTop[i+1].x, y2: nodesTop[i+1].y, length: dLen, angleDeg: dAng });
-          }
-        }
-
-        // --- Indicadores Estructurales ---
+        // --- Indicadores Estructurales y Contraflecha (Previo a los cortes) ---
         const effHeight = (type === 'mono_slope') ? ((h + Math.min(h1, h - 0.05)) / 2) : h;
         const slenderness = L / effHeight;
 
@@ -928,6 +1025,165 @@
         }
 
         const camberCm = (L * 100) / camberDenom;
+        const camberM = camberCm / 100;
+        // Función parabólica de contraflecha en el punto x (0 en apoyos, camberM al centro)
+        const camberAtX = (x) => camberM * 4 * (x / L) * (1 - x / L);
+
+        // Peralte real (altura) de las cuerdas superior e inferior en metros
+        const hTopM = (profTop.heightMm || 0) / 1000;
+        const hBotM = (profBot.heightMm || 0) / 1000;
+        const chordDeductionM = hTopM + hBotM;
+
+        // --- Cálculos Geométricos por Tipo ---
+        const dx = L / N; // Ancho de cada panel horizontal
+        const nodesTop = [];
+        const nodesBot = [];
+        const members = []; // { group: 'top'|'bot'|'vertical'|'diagonal', label, x1, y1, x2, y2, length, angleDeg }
+
+        let slopeAngleDeg = 0;
+
+        if (type === 'flat_pratt' || type === 'flat_warren') {
+          slopeAngleDeg = 0;
+          for (let i = 0; i <= N; i++) {
+            const x = i * dx;
+            nodesBot.push({ x, y: 0 });
+            nodesTop.push({ x, y: h + camberAtX(x) });
+          }
+
+          // Cuerdas superior (con curvatura de contraflecha) e inferior
+          for (let i = 0; i < N; i++) {
+            const segTopLen = Math.hypot(dx, nodesTop[i+1].y - nodesTop[i].y);
+            members.push({ group: 'top', label: 'Cuerda Superior', x1: nodesTop[i].x, y1: nodesTop[i].y, x2: nodesTop[i+1].x, y2: nodesTop[i+1].y, length: segTopLen, angleDeg: 0 });
+            members.push({ group: 'bot', label: 'Cuerda Inferior', x1: nodesBot[i].x, y1: 0, x2: nodesBot[i+1].x, y2: 0, length: dx, angleDeg: 0 });
+          }
+
+          if (type === 'flat_pratt') {
+            // Montantes verticales: se resta el alto de las cuerdas superior e inferior
+            for (let i = 0; i <= N; i++) {
+              const clearVLen = Math.max(0.01, nodesTop[i].y - chordDeductionM);
+              members.push({ group: 'vertical', label: 'Montante Vertical', x1: nodesBot[i].x, y1: 0, x2: nodesTop[i].x, y2: nodesTop[i].y, length: clearVLen, angleDeg: 90 });
+            }
+            // Diagonales tipo Pratt (usando luz libre entre caras internas de cuerdas)
+            const half = N / 2;
+            for (let i = 0; i < N; i++) {
+              if (i < half) {
+                const clearDy = Math.max(0.01, nodesTop[i].y - chordDeductionM);
+                const diagLen = Math.hypot(dx, clearDy);
+                const diagAng = Math.atan2(clearDy, dx) * (180 / Math.PI);
+                members.push({ group: 'diagonal', label: 'Diagonal Pratt', x1: nodesTop[i].x, y1: nodesTop[i].y, x2: nodesBot[i+1].x, y2: 0, length: diagLen, angleDeg: diagAng });
+              } else {
+                const clearDy = Math.max(0.01, nodesTop[i+1].y - chordDeductionM);
+                const diagLen = Math.hypot(dx, clearDy);
+                const diagAng = Math.atan2(clearDy, dx) * (180 / Math.PI);
+                members.push({ group: 'diagonal', label: 'Diagonal Pratt', x1: nodesBot[i].x, y1: 0, x2: nodesTop[i+1].x, y2: nodesTop[i+1].y, length: diagLen, angleDeg: diagAng });
+              }
+            }
+          } else {
+            // Tipo Warren: zig-zag sin montantes (excepto extremos)
+            const vLeft = Math.max(0.01, nodesTop[0].y - chordDeductionM);
+            const vRight = Math.max(0.01, nodesTop[N].y - chordDeductionM);
+            members.push({ group: 'vertical', label: 'Montante Extremo', x1: 0, y1: 0, x2: 0, y2: nodesTop[0].y, length: vLeft, angleDeg: 90 });
+            members.push({ group: 'vertical', label: 'Montante Extremo', x1: L, y1: 0, x2: L, y2: nodesTop[N].y, length: vRight, angleDeg: 90 });
+            for (let i = 0; i < N; i++) {
+              if (i % 2 === 0) {
+                const clearDy = Math.max(0.01, nodesTop[i+1].y - chordDeductionM);
+                const diagLen = Math.hypot(dx, clearDy);
+                const diagAng = Math.atan2(clearDy, dx) * (180 / Math.PI);
+                members.push({ group: 'diagonal', label: 'Diagonal Warren', x1: nodesBot[i].x, y1: 0, x2: nodesTop[i+1].x, y2: nodesTop[i+1].y, length: diagLen, angleDeg: diagAng });
+              } else {
+                const clearDy = Math.max(0.01, nodesTop[i].y - chordDeductionM);
+                const diagLen = Math.hypot(dx, clearDy);
+                const diagAng = Math.atan2(clearDy, dx) * (180 / Math.PI);
+                members.push({ group: 'diagonal', label: 'Diagonal Warren', x1: nodesTop[i].x, y1: nodesTop[i].y, x2: nodesBot[i+1].x, y2: 0, length: diagLen, angleDeg: diagAng });
+              }
+            }
+          }
+        }
+        else if (type === 'gable_pratt' || type === 'gable_fink') {
+          const halfSpan = L / 2;
+          const halfN = N / 2;
+          slopeAngleDeg = Math.atan2(h + camberM, halfSpan) * (180 / Math.PI);
+
+          for (let i = 0; i <= N; i++) {
+            const x = i * dx;
+            const distFromCenter = Math.abs(halfSpan - x);
+            const yTop = h * (1 - distFromCenter / halfSpan) + camberAtX(x);
+            nodesBot.push({ x, y: 0 });
+            nodesTop.push({ x, y: yTop });
+          }
+
+          // Cuerdas (incluye desarrollo real con contraflecha)
+          for (let i = 0; i < N; i++) {
+            const segTopLen = Math.hypot(dx, nodesTop[i+1].y - nodesTop[i].y);
+            members.push({ group: 'top', label: 'Cuerda Superior (Faldón)', x1: nodesTop[i].x, y1: nodesTop[i].y, x2: nodesTop[i+1].x, y2: nodesTop[i+1].y, length: segTopLen, angleDeg: slopeAngleDeg });
+            members.push({ group: 'bot', label: 'Cuerda Inferior (Tirante)', x1: nodesBot[i].x, y1: 0, x2: nodesBot[i+1].x, y2: 0, length: dx, angleDeg: 0 });
+          }
+
+          if (type === 'gable_pratt') {
+            // Montantes verticales interiores (1 a N-1): descontando peralte de cuerdas
+            for (let i = 1; i < N; i++) {
+              const vLen = Math.max(0.01, nodesTop[i].y - chordDeductionM);
+              members.push({ group: 'vertical', label: i === halfN ? 'Pendolón Central' : `Montante V${i <= halfN ? i : N - i}`, x1: nodesBot[i].x, y1: 0, x2: nodesTop[i].x, y2: nodesTop[i].y, length: vLen, angleDeg: 90 });
+            }
+            // Diagonales Pratt (bajan hacia el centro desde i=1 hasta halfN-1)
+            for (let i = 1; i < halfN; i++) {
+              const clearDy = Math.max(0.01, nodesTop[i].y - chordDeductionM);
+              const dLen = Math.hypot(dx, clearDy);
+              const dAng = Math.atan2(clearDy, dx) * (180 / Math.PI);
+              // Izquierda
+              members.push({ group: 'diagonal', label: `Diagonal D${i}`, x1: nodesTop[i].x, y1: nodesTop[i].y, x2: nodesBot[i+1].x, y2: 0, length: dLen, angleDeg: dAng });
+              // Derecha (espejo)
+              const rIdx = N - i;
+              members.push({ group: 'diagonal', label: `Diagonal D${i}`, x1: nodesTop[rIdx].x, y1: nodesTop[rIdx].y, x2: nodesBot[rIdx-1].x, y2: 0, length: dLen, angleDeg: dAng });
+            }
+          } else {
+            // Tipo Fink / Howe (Diagonales suben hacia cumbrera desde abajo)
+            for (let i = 1; i < N; i++) {
+              const vLen = Math.max(0.01, nodesTop[i].y - chordDeductionM);
+              members.push({ group: 'vertical', label: i === halfN ? 'Pendolón Central' : `Montante V${i <= halfN ? i : N - i}`, x1: nodesBot[i].x, y1: 0, x2: nodesTop[i].x, y2: nodesTop[i].y, length: vLen, angleDeg: 90 });
+            }
+            for (let i = 1; i < halfN; i++) {
+              const clearDy = Math.max(0.01, nodesTop[i+1].y - chordDeductionM);
+              const dLen = Math.hypot(dx, clearDy);
+              const dAng = Math.atan2(clearDy, dx) * (180 / Math.PI);
+              // Izquierda
+              members.push({ group: 'diagonal', label: `Diagonal Howe D${i}`, x1: nodesBot[i].x, y1: 0, x2: nodesTop[i+1].x, y2: nodesTop[i+1].y, length: dLen, angleDeg: dAng });
+              // Derecha
+              const rIdx = N - i;
+              members.push({ group: 'diagonal', label: `Diagonal Howe D${i}`, x1: nodesBot[rIdx].x, y1: 0, x2: nodesTop[rIdx-1].x, y2: nodesTop[rIdx-1].y, length: dLen, angleDeg: dAng });
+            }
+          }
+        }
+        else if (type === 'mono_slope') {
+          const hHigh = h;
+          const hLow = Math.min(h1, hHigh - 0.05);
+          slopeAngleDeg = Math.atan2(hHigh - hLow, L) * (180 / Math.PI);
+
+          for (let i = 0; i <= N; i++) {
+            const x = i * dx;
+            const yTop = hLow + ((hHigh - hLow) * (x / L)) + camberAtX(x);
+            nodesBot.push({ x, y: 0 });
+            nodesTop.push({ x, y: yTop });
+          }
+
+          for (let i = 0; i < N; i++) {
+            const segTopLen = Math.hypot(dx, nodesTop[i+1].y - nodesTop[i].y);
+            members.push({ group: 'top', label: 'Cuerda Superior Inclinada', x1: nodesTop[i].x, y1: nodesTop[i].y, x2: nodesTop[i+1].x, y2: nodesTop[i+1].y, length: segTopLen, angleDeg: slopeAngleDeg });
+            members.push({ group: 'bot', label: 'Cuerda Inferior Horizontal', x1: nodesBot[i].x, y1: 0, x2: nodesBot[i+1].x, y2: 0, length: dx, angleDeg: 0 });
+          }
+
+          for (let i = 0; i <= N; i++) {
+            const vLen = Math.max(0.01, nodesTop[i].y - chordDeductionM);
+            members.push({ group: 'vertical', label: `Montante V${i+1}`, x1: nodesBot[i].x, y1: 0, x2: nodesTop[i].x, y2: nodesTop[i].y, length: vLen, angleDeg: 90 });
+          }
+
+          for (let i = 0; i < N; i++) {
+            const clearDy = Math.max(0.01, nodesTop[i+1].y - chordDeductionM);
+            const dLen = Math.hypot(dx, clearDy);
+            const dAng = Math.atan2(clearDy, dx) * (180 / Math.PI);
+            members.push({ group: 'diagonal', label: `Diagonal D${i+1}`, x1: nodesBot[i].x, y1: 0, x2: nodesTop[i+1].x, y2: nodesTop[i+1].y, length: dLen, angleDeg: dAng });
+          }
+        }
 
         // --- Agrupación de Cortes (Despiece para 1 Cercha) ---
         const cutGroups = {};
@@ -974,38 +1230,40 @@
         const totalPiecesPerTruss = cutList.reduce((acc, item) => acc + item.qty, 0);
 
         // --- Lista de Compra (BOM) para N Cerchas ---
-        const factorWaste = 1 + (wastePct / 100);
         const BAR_LEN = 6.0;
 
-        // Si dos perfiles son idénticos se pueden optimizar juntos, pero para claridad de cotización desglosamos por rol estructural
+        // Verifica si un tramo/total es múltiplo exacto de 6.00 m (tramos completos sin cortes -> 0% merma)
+        const isExactMultiple = (len) => {
+          const rem = len % BAR_LEN;
+          return rem < 0.005 || Math.abs(rem - BAR_LEN) < 0.005;
+        };
+
         const bomRows = [
           {
             role: 'Cuerda Superior',
             profile: profTop,
             netM: topTotalPerTruss * qtyTrusses,
-            wasteM: topTotalPerTruss * qtyTrusses * factorWaste,
-            bars: Math.ceil((topTotalPerTruss * qtyTrusses * factorWaste) / BAR_LEN),
             barPrice: priceTop
           },
           {
             role: 'Cuerda Inferior',
             profile: profBot,
             netM: botTotalPerTruss * qtyTrusses,
-            wasteM: botTotalPerTruss * qtyTrusses * factorWaste,
-            bars: Math.ceil((botTotalPerTruss * qtyTrusses * factorWaste) / BAR_LEN),
             barPrice: priceBot
           },
           {
             role: 'Celosía (Mont/Diag)',
             profile: profWeb,
             netM: webTotalPerTruss * qtyTrusses,
-            wasteM: webTotalPerTruss * qtyTrusses * factorWaste,
-            bars: Math.ceil((webTotalPerTruss * qtyTrusses * factorWaste) / BAR_LEN),
             barPrice: priceWeb
           }
         ];
 
         bomRows.forEach(r => {
+          r.isFullBars = isExactMultiple(r.netM);
+          r.effWastePct = r.isFullBars ? 0 : wastePct;
+          r.wasteM = r.netM * (1 + r.effWastePct / 100);
+          r.bars = Math.ceil((r.wasteM / BAR_LEN) - 1e-6);
           r.totalBoughtM = r.bars * BAR_LEN;
           r.weightKg = r.totalBoughtM * r.profile.weight;
           r.subtotal = r.bars * r.barPrice;
@@ -1026,6 +1284,18 @@
           ? diagMembers.reduce((s, m) => s + m.angleDeg, 0) / diagMembers.length
           : 45;
 
+        const fyKgCm2 = parseFloat(document.getElementById('steelGrade').value) || 3230;
+        const loadDead = Math.max(0, parseFloat(document.getElementById('loadDead').value) || 0);
+        const loadLive = Math.max(0, parseFloat(document.getElementById('loadLive').value) || 0);
+        const loadWind = Math.max(0, parseFloat(document.getElementById('loadWind').value) || 0);
+        const bracingLb = Math.max(0.3, parseFloat(document.getElementById('bracingLb').value) || 1.5);
+        const netWeight1TrussKg = topTotalPerTruss * profTop.weight + botTotalPerTruss * profBot.weight + webTotalPerTruss * profWeb.weight;
+
+        const structural = runStructuralAnalysis({
+          L, members, profTop, profBot, profWeb, spacingM,
+          loadDead, loadLive, loadWind, fyKgCm2, bracingLb, netWeight1TrussKg
+        });
+
         currentCalc = {
           projectName, clientName, type,
           typeName: document.getElementById('trussType').selectedOptions[0].text,
@@ -1035,14 +1305,355 @@
           nodesTop, nodesBot, members, cutList, totalPiecesPerTruss,
           bomRows, totalBars, totalWeightKg, steelCost, totalProjectCost,
           coveredAreaM2,
-          profTop, profBot, profWeb
+          hTopM, hBotM, chordDeductionM, camberM,
+          profTop, profBot, profWeb,
+          loadDead, loadLive, loadWind, fyKgCm2, bracingLb,
+          structural
         };
 
         updateUI();
         renderBlueprintSVG();
+        buildAssemblySequence();
       } catch (err) {
         console.error('Error en cálculo:', err);
       }
+    }
+
+
+    // =========================================================================
+    // 4B. MOTOR DE ANÁLISIS MATRICIAL 2D (DSM) Y REVISIÓN NTC / AISC (v5.0)
+    // =========================================================================
+    function solveLinearSystem(A, b) {
+      const n = b.length;
+      const M = A.map((row, i) => [...row, b[i]]);
+
+      for (let col = 0; col < n; col++) {
+        // Pivoteo parcial
+        let maxRow = col;
+        let maxVal = Math.abs(M[col][col]);
+        for (let r = col + 1; r < n; r++) {
+          if (Math.abs(M[r][col]) > maxVal) {
+            maxVal = Math.abs(M[r][col]);
+            maxRow = r;
+          }
+        }
+        if (maxVal < 1e-10) {
+          M[col][col] = 1e-10; // salvaguarda numérica
+        } else if (maxRow !== col) {
+          const tmp = M[col];
+          M[col] = M[maxRow];
+          M[maxRow] = tmp;
+        }
+
+        const pivot = M[col][col];
+        for (let r = col + 1; r < n; r++) {
+          const factor = M[r][col] / pivot;
+          if (Math.abs(factor) < 1e-15) continue;
+          for (let c = col; c <= n; c++) {
+            M[r][c] -= factor * M[col][c];
+          }
+        }
+      }
+
+      const x = new Array(n).fill(0);
+      for (let i = n - 1; i >= 0; i--) {
+        let sum = M[i][n];
+        for (let j = i + 1; j < n; j++) {
+          sum -= M[i][j] * x[j];
+        }
+        x[i] = sum / M[i][i];
+      }
+      return x;
+    }
+
+    function runStructuralAnalysis(params) {
+      const { L, members, profTop, profBot, profWeb, spacingM, loadDead, loadLive, loadWind, fyKgCm2, bracingLb, netWeight1TrussKg } = params;
+      const E = 2039000; // kg/cm² (acero estructural 200 GPa)
+
+      // 1. Cargas por m² y lineales (kg/m sobre 1 cercha)
+      const selfWeightPerM = netWeight1TrussKg / Math.max(1, L);
+      const qDead = loadDead * spacingM + selfWeightPerM;
+      const qLive = loadLive * spacingM;
+      const qWind = loadWind * spacingM;
+
+      // Combinación crítica LRFD / NTC (gravedad + viento)
+      const qu1 = 1.4 * qDead;
+      const qu2 = 1.2 * qDead + 1.6 * qLive + 0.5 * qWind;
+      const qu3 = 1.2 * qDead + 1.0 * qLive + 1.0 * qWind;
+      const qUlt = Math.max(qu1, qu2, qu3);
+      const qServ = qDead + qLive; // Servicio para revisión de flecha
+
+      // 2. Construir grafo de nodos únicos (tolerancia 2 mm)
+      const rawNodes = [];
+      const findOrAddNode = (x, y) => {
+        for (let i = 0; i < rawNodes.length; i++) {
+          if (Math.hypot(rawNodes[i].x - x, rawNodes[i].y - y) < 0.002) return i;
+        }
+        rawNodes.push({ x, y });
+        return rawNodes.length - 1;
+      };
+
+      const rawBars = members.map((m, idx) => ({
+        origIdx: idx,
+        group: m.group,
+        n1: findOrAddNode(m.x1, m.y1),
+        n2: findOrAddNode(m.x2, m.y2),
+        x1: m.x1, y1: m.y1, x2: m.x2, y2: m.y2,
+        cutLenM: m.length,
+        profile: m.group === 'top' ? profTop : (m.group === 'bot' ? profBot : profWeb)
+      }));
+
+      // 3. Colapsar nodos colineales de grado 2 sin celosía (ej. Warren) para evitar matriz singular
+      const adj = Array.from({ length: rawNodes.length }, () => []);
+      rawBars.forEach((b, bi) => {
+        adj[b.n1].push(bi);
+        adj[b.n2].push(bi);
+      });
+
+      const isSupportNode = (ni) => {
+        const nd = rawNodes[ni];
+        return (Math.abs(nd.x) < 0.005 && Math.abs(nd.y) < 0.005) || (Math.abs(nd.x - L) < 0.005 && Math.abs(nd.y) < 0.005);
+      };
+
+      const collapsedNodes = new Set();
+      let mergedBars = rawBars.map(b => ({ ...b, origIndices: [b.origIdx] }));
+
+      let changed = true;
+      while (changed) {
+        changed = false;
+        const deg = Array.from({ length: rawNodes.length }, () => []);
+        mergedBars.forEach((b, bi) => {
+          deg[b.n1].push(bi);
+          deg[b.n2].push(bi);
+        });
+
+        for (let ni = 0; ni < rawNodes.length; ni++) {
+          if (collapsedNodes.has(ni) || isSupportNode(ni)) continue;
+          if (deg[ni].length === 2) {
+            const bA = mergedBars[deg[ni][0]];
+            const bB = mergedBars[deg[ni][1]];
+            if (bA.group === bB.group && (bA.group === 'top' || bA.group === 'bot')) {
+              const otherA = (bA.n1 === ni) ? bA.n2 : bA.n1;
+              const otherB = (bB.n1 === ni) ? bB.n2 : bB.n1;
+              const v1x = rawNodes[ni].x - rawNodes[otherA].x;
+              const v1y = rawNodes[ni].y - rawNodes[otherA].y;
+              const v2x = rawNodes[otherB].x - rawNodes[ni].x;
+              const v2y = rawNodes[otherB].y - rawNodes[ni].y;
+              const cross = Math.abs(v1x * v2y - v1y * v2x);
+              const l1 = Math.hypot(v1x, v1y), l2 = Math.hypot(v2x, v2y);
+              if (l1 > 1e-4 && l2 > 1e-4 && (cross / (l1 * l2)) < 0.08) {
+                const newBar = {
+                  group: bA.group,
+                  n1: otherA,
+                  n2: otherB,
+                  x1: rawNodes[otherA].x, y1: rawNodes[otherA].y,
+                  x2: rawNodes[otherB].x, y2: rawNodes[otherB].y,
+                  cutLenM: Math.hypot(rawNodes[otherB].x - rawNodes[otherA].x, rawNodes[otherB].y - rawNodes[otherA].y),
+                  profile: bA.profile,
+                  origIndices: [...bA.origIndices, ...bB.origIndices]
+                };
+                const idxMax = Math.max(deg[ni][0], deg[ni][1]);
+                const idxMin = Math.min(deg[ni][0], deg[ni][1]);
+                mergedBars.splice(idxMax, 1);
+                mergedBars.splice(idxMin, 1);
+                mergedBars.push(newBar);
+                collapsedNodes.add(ni);
+                changed = true;
+                break;
+              }
+            }
+          }
+        }
+      }
+
+      // Re-indexar nodos activos
+      const activeMap = new Map();
+      const nodes = [];
+      const mapNode = (oldIdx) => {
+        if (!activeMap.has(oldIdx)) {
+          activeMap.set(oldIdx, nodes.length);
+          nodes.push(rawNodes[oldIdx]);
+        }
+        return activeMap.get(oldIdx);
+      };
+
+      const bars = mergedBars.map(b => ({
+        ...b,
+        i: mapNode(b.n1),
+        j: mapNode(b.n2)
+      }));
+
+      const numNodes = nodes.length;
+      const numBars = bars.length;
+      const stabilityDiff = (numBars + 3) - (2 * numNodes);
+      const stabilityLabel = stabilityDiff === 0 ? 'Isostática (m+3=2n)' : (stabilityDiff > 0 ? `Hiperestática (+${stabilityDiff})` : `Inestable (${stabilityDiff})`);
+
+      // 4. Ensamblar matriz de rigidez global K (unidades: kgf y cm)
+      const ndof = numNodes * 2;
+      const K = Array.from({ length: ndof }, () => new Array(ndof).fill(0));
+      const F = new Array(ndof).fill(0);
+
+      bars.forEach(b => {
+        const dxCm = (nodes[b.j].x - nodes[b.i].x) * 100;
+        const dyCm = (nodes[b.j].y - nodes[b.i].y) * 100;
+        const lenCm = Math.hypot(dxCm, dyCm);
+        b.lenCm = lenCm;
+        if (lenCm < 1e-4) return;
+        const c = dxCm / lenCm;
+        const s = dyCm / lenCm;
+        b.cos = c;
+        b.sin = s;
+        const kVal = (E * b.profile.areaCm2) / lenCm;
+
+        const dofs = [2 * b.i, 2 * b.i + 1, 2 * b.j, 2 * b.j + 1];
+        const ke = [
+          [ c*c,  c*s, -c*c, -c*s],
+          [ c*s,  s*s, -c*s, -s*s],
+          [-c*c, -c*s,  c*c,  c*s],
+          [-c*s, -s*s,  c*s,  s*s]
+        ];
+        for (let r = 0; r < 4; r++) {
+          for (let col = 0; col < 4; col++) {
+            K[dofs[r]][dofs[col]] += kVal * ke[r][col];
+          }
+        }
+      });
+
+      // 5. Distribuir carga vertical qUlt en los nodos de la cuerda superior (por longitud tributaria horizontal)
+      bars.filter(b => b.group === 'top').forEach(b => {
+        const horizSpanM = Math.abs(nodes[b.j].x - nodes[b.i].x);
+        const segLoadKg = qUlt * horizSpanM;
+        F[2 * b.i + 1] -= segLoadKg / 2;
+        F[2 * b.j + 1] -= segLoadKg / 2;
+      });
+
+      // 6. Condiciones de frontera: apoyo izquierdo fijo (ux=0, uy=0), apoyo derecho rodillo (uy=0)
+      let leftSup = 0, rightSup = 0;
+      let minX = Infinity, maxX = -Infinity;
+      nodes.forEach((nd, idx) => {
+        if (Math.abs(nd.y) < 0.05) {
+          if (nd.x < minX) { minX = nd.x; leftSup = idx; }
+          if (nd.x > maxX) { maxX = nd.x; rightSup = idx; }
+        }
+      });
+
+      const fixedDofs = new Set([2 * leftSup, 2 * leftSup + 1, 2 * rightSup + 1]);
+      const freeDofs = [];
+      for (let d = 0; d < ndof; d++) {
+        if (!fixedDofs.has(d)) freeDofs.push(d);
+      }
+
+      const Kff = freeDofs.map(r => freeDofs.map(c => K[r][c]));
+      const Ff = freeDofs.map(r => F[r]);
+      const uf = solveLinearSystem(Kff, Ff);
+
+      const u = new Array(ndof).fill(0);
+      freeDofs.forEach((dof, idx) => { u[dof] = uf[idx]; });
+
+      // 7. Reacciones en apoyos (bajo carga última y servicio)
+      let reactionLeftUlt = 0, reactionRightUlt = 0;
+      const calcReactionY = (supIdx) => {
+        const dofY = 2 * supIdx + 1;
+        let rVal = 0;
+        for (let c = 0; c < ndof; c++) rVal += K[dofY][c] * u[c];
+        return rVal - F[dofY];
+      };
+      reactionLeftUlt = calcReactionY(leftSup);
+      reactionRightUlt = calcReactionY(rightSup);
+      const maxReactionUlt = Math.max(Math.abs(reactionLeftUlt), Math.abs(reactionRightUlt));
+
+      // 8. Deflexión máxima vertical bajo carga de SERVICIO (cm)
+      const servRatio = qUlt > 0 ? (qServ / qUlt) : 0;
+      let maxDeflCm = 0;
+      for (let ni = 0; ni < numNodes; ni++) {
+        const dyServ = Math.abs(u[2 * ni + 1] * servRatio);
+        if (dyServ > maxDeflCm) maxDeflCm = dyServ;
+      }
+      const deflLimitCm = (L * 100) / 240; // L/240 para techumbres industriales
+
+      // 9. Fuerzas axiales y verificación AISC 360 / NTC-Acero por barra
+      const memberResults = new Array(members.length).fill(null);
+
+      bars.forEach(b => {
+        const du = (u[2 * b.j] - u[2 * b.i]) * b.cos + (u[2 * b.j + 1] - u[2 * b.i + 1]) * b.sin;
+        const axialUltKg = ((E * b.profile.areaCm2) / b.lenCm) * du; // + Tracción, - Compresión
+
+        const A = b.profile.areaCm2;
+        let phiPn = 0.90 * fyKgCm2 * A;
+        let slendernessKLr = 0;
+        let mode = axialUltKg >= 0 ? 'Tracción (+)' : 'Compresión (-)';
+
+        if (axialUltKg < 0) {
+          // Compresión: pandeo por flexión (AISC E3)
+          const LxCm = b.lenCm; // longitud entre nodos en el plano
+          const LyCm = (b.group === 'top') ? Math.max(b.lenCm, bracingLb * 100) : b.lenCm;
+          const klrX = LxCm / b.profile.rxCm;
+          const klrY = LyCm / b.profile.ryCm;
+          slendernessKLr = Math.max(klrX, klrY);
+          const Fe = (Math.PI * Math.PI * E) / (slendernessKLr * slendernessKLr);
+          const ratio = fyKgCm2 / Fe;
+          const Fcr = (ratio <= 2.25) ? (Math.pow(0.658, ratio) * fyKgCm2) : (0.877 * Fe);
+          phiPn = 0.90 * Fcr * A;
+        } else {
+          // Tracción: fluencia en área bruta
+          slendernessKLr = b.lenCm / Math.min(b.profile.rxCm, b.profile.ryCm);
+        }
+
+        const dcRatio = phiPn > 0 ? Math.abs(axialUltKg) / phiPn : 0;
+        const res = {
+          group: b.group,
+          profileName: b.profile.name,
+          axialUltKg,
+          phiPnKg: phiPn,
+          klr: slendernessKLr,
+          dcRatio,
+          mode,
+          passes: dcRatio <= 1.0
+        };
+        b.origIndices.forEach(oi => { memberResults[oi] = res; });
+      });
+
+      // 10. Resumen por grupo estructural (peor barra de cada grupo)
+      const groupDefs = [
+        { key: 'top', label: 'Cuerda Superior', profile: profTop.name },
+        { key: 'bot', label: 'Cuerda Inferior', profile: profBot.name },
+        { key: 'vertical', label: 'Montantes', profile: profWeb.name },
+        { key: 'diagonal', label: 'Diagonales', profile: profWeb.name }
+      ];
+
+      const groupSummary = [];
+      let criticalOverall = null;
+      let maxWebForceKg = 0;
+
+      groupDefs.forEach(gd => {
+        const items = memberResults.filter(r => r && r.group === gd.key);
+        if (items.length === 0) return;
+        let worst = items[0];
+        items.forEach(it => {
+          if (it.dcRatio > worst.dcRatio) worst = it;
+          if ((gd.key === 'vertical' || gd.key === 'diagonal') && Math.abs(it.axialUltKg) > maxWebForceKg) {
+            maxWebForceKg = Math.abs(it.axialUltKg);
+          }
+        });
+        const row = { ...gd, ...worst };
+        groupSummary.push(row);
+        if (!criticalOverall || row.dcRatio > criticalOverall.dcRatio) {
+          criticalOverall = row;
+        }
+      });
+
+      // Soldadura orientativa E7018 filete 3/16" (~750 kg/cm)
+      const minWeldCm = Math.max(3.0, maxWebForceKg / 750);
+      const allPass = groupSummary.every(g => g.passes) && (maxDeflCm <= deflLimitCm);
+
+      return {
+        numNodes, numBars, stabilityDiff, stabilityLabel,
+        qDead, qLive, qWind, qUlt, qServ,
+        reactionLeftUlt, reactionRightUlt, maxReactionUlt,
+        maxDeflCm, deflLimitCm, deflPasses: maxDeflCm <= deflLimitCm,
+        memberResults, groupSummary, criticalOverall,
+        minWeldCm, allPass, fyKgCm2, bracingLb
+      };
     }
 
     // =========================================================================
@@ -1078,6 +1689,10 @@
       document.getElementById('kpi-weight-unit').textContent = `(${Math.round(c.totalWeightKg / c.qtyTrusses)} kg/c.u.)`;
 
       document.getElementById('structural-advice-text').textContent = c.adviceText;
+      const dedNote = document.getElementById('cutlist-deduction-note');
+      if (dedNote) {
+        dedNote.textContent = `Desc. cuerdas: -${(c.hTopM * 1000).toFixed(1)} mm (sup) - ${(c.hBotM * 1000).toFixed(1)} mm (inf) = -${(c.chordDeductionM * 1000).toFixed(1)} mm | Contraflecha: +${c.camberCm.toFixed(1)} cm`;
+      }
 
       // Tabla de Despiece de Cortes
       document.getElementById('total-pieces-badge').textContent = `${c.totalPiecesPerTruss} piezas / cercha`;
@@ -1103,7 +1718,7 @@
             <div class="text-[11px] text-slate-500">${r.profile.name}</div>
           </td>
           <td class="py-2.5 px-2 text-right">${r.netM.toFixed(2)}</td>
-          <td class="py-2.5 px-2 text-right text-slate-500">${r.wasteM.toFixed(2)}</td>
+          <td class="py-2.5 px-2 text-right text-slate-500">${r.wasteM.toFixed(2)}${r.effWastePct === 0 ? ' <span class="text-[10px] font-bold text-emerald-700">(0%)</span>' : ''}</td>
           <td class="py-2.5 px-2 text-center font-extrabold text-amber-800 bg-amber-50/70">${r.bars}</td>
           <td class="py-2.5 px-2 text-right">${r.weightKg.toFixed(1)}</td>
           <td class="py-2.5 px-3 text-right font-bold text-slate-900">${formatMXN(r.subtotal)}</td>
@@ -1126,6 +1741,88 @@
 
       document.getElementById('cost-per-truss').textContent = `${formatMXN(c.totalProjectCost / c.qtyTrusses)} MXN`;
       document.getElementById('cost-per-sqm').textContent = `${formatMXN(c.totalProjectCost / Math.max(1, c.coveredAreaM2))} MXN/m²`;
+
+      // --- Actualización Panel Estructural (v5.0) ---
+      const st = c.structural;
+      if (st) {
+        const badgeStab = document.getElementById('badge-stability');
+        badgeStab.textContent = st.stabilityLabel;
+        badgeStab.className = st.stabilityDiff >= 0
+          ? 'text-[10px] font-mono bg-emerald-900/80 text-emerald-300 px-2 py-0.5 rounded border border-emerald-700/60'
+          : 'text-[10px] font-mono bg-rose-900/80 text-rose-300 px-2 py-0.5 rounded border border-rose-700/60';
+
+        document.getElementById('preview-qu').textContent = `${Math.round(st.qUlt)} kg/m`;
+        document.getElementById('preview-reaction').textContent = `${Math.round(st.maxReactionUlt).toLocaleString('es-MX')} kgf`;
+
+        // KPI Uso Máximo D/C
+        const crit = st.criticalOverall;
+        const dcPct = crit ? (crit.dcRatio * 100) : 0;
+        const dcColor = dcPct > 100 ? 'rose' : (dcPct > 85 ? 'amber' : 'emerald');
+        const dcText = dcPct > 100 ? 'FALLA' : (dcPct > 85 ? 'LÍMITE' : 'PASA');
+
+        document.getElementById('card-dc').className = `bg-white rounded-2xl p-3.5 shadow-sm border-l-4 border-${dcColor}-500 border-t border-r border-b border-slate-200`;
+        const badgeDc = document.getElementById('badge-dc-status');
+        badgeDc.className = `text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-${dcColor}-100 text-${dcColor}-800`;
+        badgeDc.textContent = dcText;
+        document.getElementById('kpi-dc').textContent = `${dcPct.toFixed(0)}%`;
+        document.getElementById('kpi-dc-member').textContent = crit ? crit.label : '—';
+        document.getElementById('kpi-dc-desc').textContent = crit
+          ? `${crit.mode} (${Math.round(Math.abs(crit.axialUltKg)).toLocaleString('es-MX')} kgf)`
+          : 'Sin carga aplicada.';
+
+        // KPI Flecha Real
+        const deflColor = st.deflPasses ? 'sky' : 'rose';
+        document.getElementById('card-deflection').className = `bg-white rounded-2xl p-3.5 shadow-sm border-l-4 border-${deflColor}-500 border-t border-r border-b border-slate-200`;
+        document.getElementById('kpi-deflection').textContent = `${st.maxDeflCm.toFixed(2)} cm`;
+        document.getElementById('kpi-deflection').className = `text-xl font-extrabold font-mono text-${deflColor}-700`;
+        document.getElementById('kpi-deflection-lim').textContent = `/ ${st.deflLimitCm.toFixed(1)} cm`;
+        const bDefl = document.getElementById('badge-defl-status');
+        bDefl.textContent = st.deflPasses ? 'L/240 OK' : 'EXCEDE L/240';
+        bDefl.className = st.deflPasses
+          ? 'text-[10px] font-mono px-2 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200'
+          : 'text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-rose-100 text-rose-800 border border-rose-300';
+
+        // Badge general tabla estructural
+        const overallBadge = document.getElementById('struct-overall-badge');
+        if (st.allPass) {
+          overallBadge.textContent = 'ESTRUCTURA PASA';
+          overallBadge.className = 'text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        } else {
+          overallBadge.textContent = 'REQUIERE REFUERZO';
+          overallBadge.className = 'text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-rose-500/25 text-rose-300 border border-rose-500/50';
+        }
+
+        document.getElementById('struct-summary-note').textContent =
+          `q_u=${Math.round(st.qUlt)} kg/m | Reacciones: R_A=${Math.round(st.reactionLeftUlt)} kgf, R_B=${Math.round(st.reactionRightUlt)} kgf | Fy=${st.fyKgCm2} kg/cm² | Lb=${st.bracingLb.toFixed(2)} m`;
+
+        // Tabla de verificación por grupo
+        const stTbody = document.getElementById('structural-tbody');
+        stTbody.innerHTML = st.groupSummary.map(g => {
+          const pct = g.dcRatio * 100;
+          const badgeCls = !g.passes
+            ? 'bg-rose-100 text-rose-800 border border-rose-300'
+            : (pct > 85 ? 'bg-amber-100 text-amber-800 border border-amber-300' : 'bg-emerald-100 text-emerald-800 border border-emerald-300');
+          const statusTxt = !g.passes ? 'FALLA' : (pct > 85 ? 'AJUSTADO' : 'PASA');
+          const modeCls = g.axialUltKg < 0 ? 'text-orange-700' : 'text-sky-700';
+          return `
+            <tr class="hover:bg-slate-50 ${!g.passes ? 'bg-rose-50/50' : ''}">
+              <td class="py-2 px-3 font-sans">
+                <div class="font-bold text-slate-800">${g.label}</div>
+                <div class="text-[10px] text-slate-500">${g.profile}</div>
+              </td>
+              <td class="py-2 px-2 text-center font-sans text-[11px] font-semibold ${modeCls}">${g.mode}</td>
+              <td class="py-2 px-2 text-right font-bold text-slate-900">${Math.round(Math.abs(g.axialUltKg)).toLocaleString('es-MX')} kg</td>
+              <td class="py-2 px-2 text-right text-slate-600">${Math.round(g.phiPnKg).toLocaleString('es-MX')} kg</td>
+              <td class="py-2 px-2 text-center ${g.klr > 200 ? 'text-rose-700 font-bold' : 'text-slate-600'}">${Math.round(g.klr)}</td>
+              <td class="py-2 px-2 text-center font-extrabold ${!g.passes ? 'text-rose-700' : 'text-slate-900'}">${pct.toFixed(1)}%</td>
+              <td class="py-2 px-2 text-center"><span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${badgeCls}">${statusTxt}</span></td>
+            </tr>
+          `;
+        }).join('');
+
+        document.getElementById('weld-estimate-note').textContent =
+          `Soldadura orientativa E7018 (filete 3/16") en nudo crítico de celosía: ≥ ${st.minWeldCm.toFixed(1)} cm de cordón total`;
+      }
 
       // Barra móvil
       document.getElementById('mobile-bar-trusses').textContent = c.qtyTrusses;
@@ -1182,18 +1879,48 @@
         </text>
       `;
 
-      // 2. Miembros de Celosía (Montantes y Diagonales)
-      c.members.filter(m => m.group === 'vertical' || m.group === 'diagonal').forEach(m => {
-        const strokeColor = m.group === 'vertical' ? '#38bdf8' : '#0284c7';
-        out += `<line x1="${toSvgX(m.x1)}" y1="${toSvgY(m.y1)}" x2="${toSvgX(m.x2)}" y2="${toSvgY(m.y2)}"
-          stroke="${strokeColor}" stroke-width="2.2" stroke-linecap="round" />`;
+      // 2 & 3. Miembros de Celosía y Cuerdas (Modo normal o Mapa de Esfuerzos)
+      const mRes = (c.structural && c.structural.memberResults) ? c.structural.memberResults : [];
+      const getMemberColor = (m, idx) => {
+        if (!stressViewMode || !mRes[idx]) {
+          if (m.group === 'top' || m.group === 'bot') return '#f59e0b';
+          return m.group === 'vertical' ? '#38bdf8' : '#0284c7';
+        }
+        const r = mRes[idx];
+        if (!r.passes) return '#f43f5e'; // Rojo falla (>100%)
+        return r.axialUltKg < 0 ? '#fb923c' : '#38bdf8'; // Naranja compresión, Azul tracción
+      };
+
+      // Dibujar primero celosía y luego cuerdas encima
+      c.members.forEach((m, idx) => {
+        if (m.group === 'vertical' || m.group === 'diagonal') {
+          const col = getMemberColor(m, idx);
+          const sw = (stressViewMode && mRes[idx] && !mRes[idx].passes) ? 3.5 : 2.2;
+          out += `<line x1="${toSvgX(m.x1)}" y1="${toSvgY(m.y1)}" x2="${toSvgX(m.x2)}" y2="${toSvgY(m.y2)}"
+            stroke="${col}" stroke-width="${sw}" stroke-linecap="round" />`;
+        }
+      });
+      c.members.forEach((m, idx) => {
+        if (m.group === 'top' || m.group === 'bot') {
+          const col = getMemberColor(m, idx);
+          const sw = (stressViewMode && mRes[idx] && !mRes[idx].passes) ? 5.2 : 4;
+          out += `<line x1="${toSvgX(m.x1)}" y1="${toSvgY(m.y1)}" x2="${toSvgX(m.x2)}" y2="${toSvgY(m.y2)}"
+            stroke="${col}" stroke-width="${sw}" stroke-linecap="round" />`;
+        }
       });
 
-      // 3. Cuerdas Principal Superior e Inferior
-      c.members.filter(m => m.group === 'top' || m.group === 'bot').forEach(m => {
-        out += `<line x1="${toSvgX(m.x1)}" y1="${toSvgY(m.y1)}" x2="${toSvgX(m.x2)}" y2="${toSvgY(m.y2)}"
-          stroke="#f59e0b" stroke-width="4" stroke-linecap="round" />`;
-      });
+      // Si está activo el Mapa de Esfuerzos, mostrar flechas de reacción en apoyos
+      if (stressViewMode && c.structural) {
+        const lxSup = toSvgX(0), rxSup = toSvgX(c.L);
+        out += `
+          <text x="${lxSup}" y="${baseY + 32}" fill="#34d399" font-size="9.5" font-weight="bold" font-family="JetBrains Mono" text-anchor="middle">
+            ↑ R=${Math.round(c.structural.reactionLeftUlt)}kg
+          </text>
+          <text x="${rxSup}" y="${baseY + 32}" fill="#34d399" font-size="9.5" font-weight="bold" font-family="JetBrains Mono" text-anchor="middle">
+            ↑ R=${Math.round(c.structural.reactionRightUlt)}kg
+          </text>
+        `;
+      }
 
       // 4. Nodos / Placas de Unión
       const allNodes = [...c.nodesBot, ...c.nodesTop];
@@ -1466,7 +2193,7 @@
         const bomBody = c.bomRows.map(r => [
           `${r.role} — ${r.profile.name}`,
           `${r.netM.toFixed(2)} m`,
-          `${r.wasteM.toFixed(2)} m`,
+          `${r.wasteM.toFixed(2)} m (${r.effWastePct}%)`,
           `${r.bars} pzas`,
           `${r.weightKg.toFixed(1)} kg`,
           formatMXN(r.subtotal)
@@ -1506,6 +2233,35 @@
           ]]
         });
 
+        // --- TABLA 3: VERIFICACIÓN ESTRUCTURAL (ANÁLISIS MATRICIAL 2D) ---
+        if (c.structural && c.structural.groupSummary.length > 0) {
+          y = doc.lastAutoTable.finalY + 7;
+          if (y > 220) { doc.addPage(); y = 18; }
+          doc.setTextColor(15, 23, 42);
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(9.5);
+          doc.text(`3. VERIFICACIÓN DE RESISTENCIA Y PANDEO (Fy=${c.structural.fyKgCm2} kg/cm² | q_u=${Math.round(c.structural.qUlt)} kg/m | Flecha=${c.structural.maxDeflCm.toFixed(2)} cm)`, margin, y);
+
+          doc.autoTable({
+            startY: y + 2,
+            margin: { left: margin, right: margin },
+            theme: 'grid',
+            headStyles: { fillColor: [30, 41, 59], textColor: 255, fontSize: 7.2, fontStyle: 'bold' },
+            bodyStyles: { fontSize: 7.2, textColor: [30, 41, 59], cellPadding: 1.6 },
+            alternateRowStyles: { fillColor: [248, 250, 252] },
+            head: [['Grupo Estructural', 'Trabajo', 'Fuerza Máx', 'Capacidad φPn', 'KL/r', 'Uso D/C', 'Estatus']],
+            body: c.structural.groupSummary.map(g => [
+              `${g.label} (${g.profile})`,
+              g.mode,
+              `${Math.round(Math.abs(g.axialUltKg))} kg`,
+              `${Math.round(g.phiPnKg)} kg`,
+              `${Math.round(g.klr)}`,
+              `${(g.dcRatio * 100).toFixed(1)}%`,
+              g.passes ? 'PASA' : 'FALLA'
+            ])
+          });
+        }
+
         // --- NOTAS TÉCNICAS AL PIE ---
         y = doc.lastAutoTable.finalY + 6;
         if (y < 245) {
@@ -1519,7 +2275,7 @@
           doc.setFont('helvetica', 'normal');
           doc.setTextColor(68, 64, 60);
           const splitAdvice = doc.splitTextToSize(
-            `• ${c.adviceText} • Aplicar primario anticorrosivo y esmalte industrial previo al montaje. Precios sujetos a variación del acero.`,
+            `• Despiece exacto: desc. cuerda sup. (${(c.hTopM * 1000).toFixed(1)} mm) + inf. (${(c.hBotM * 1000).toFixed(1)} mm) y contraflecha parabólica (+${c.camberCm.toFixed(1)} cm). • ${c.adviceText} • Precios sujetos a variación del acero.`,
             contentW - 8
           );
           doc.text(splitAdvice, margin + 4, y + 10);
@@ -1569,6 +2325,11 @@
           priceWeb: document.getElementById('priceWeb').value,
           wastePct: c.wastePct,
           extraCost: c.extraCost,
+          steelGrade: c.fyKgCm2,
+          loadDead: c.loadDead,
+          loadLive: c.loadLive,
+          loadWind: c.loadWind,
+          bracingLb: c.bracingLb,
           totalCost: c.totalProjectCost
         };
         list.unshift(snapshot);
@@ -1632,6 +2393,11 @@
       document.getElementById('priceWeb').value = p.priceWeb;
       document.getElementById('wastePct').value = p.wastePct;
       document.getElementById('extraCost').value = p.extraCost;
+      if (p.steelGrade) document.getElementById('steelGrade').value = p.steelGrade;
+      if (p.loadDead !== undefined) document.getElementById('loadDead').value = p.loadDead;
+      if (p.loadLive !== undefined) document.getElementById('loadLive').value = p.loadLive;
+      if (p.loadWind !== undefined) document.getElementById('loadWind').value = p.loadWind;
+      if (p.bracingLb !== undefined) document.getElementById('bracingLb').value = p.bracingLb;
 
       onTrussTypeChange();
       closeModal();
@@ -1656,6 +2422,12 @@
       document.getElementById('spacingM').value = 5.00;
       document.getElementById('wastePct').value = 10;
       document.getElementById('extraCost').value = 1200;
+      document.getElementById('steelGrade').value = '3230';
+      document.getElementById('roofPreset').value = '18';
+      document.getElementById('loadDead').value = 18;
+      document.getElementById('loadLive').value = 40;
+      document.getElementById('loadWind').value = 30;
+      document.getElementById('bracingLb').value = 1.50;
       populateProfileSelects();
       onTrussTypeChange();
       showToast('Valores restablecidos por defecto', 'info');
@@ -1730,6 +2502,370 @@
         el.style.opacity = '0';
         setTimeout(() => el.remove(), 300);
       }, 3200);
+    }
+
+    // =========================================================================
+    // 6B. SIMULADOR DE ARMADO PASO A PASO EN CANVAS HTML5 (v3.0)
+    // =========================================================================
+    let asmSequence = [];
+    let asmStep = 0;
+    let asmTimer = null;
+    let asmPlaying = false;
+    let asmAnimProgress = 1; // 0..1 for the currently placed piece
+    let asmRafId = null;
+
+    function buildAssemblySequence() {
+      const c = currentCalc;
+      if (!c) { asmSequence = []; return; }
+
+      const seq = [];
+      // Orden lógico de taller:
+      // 1. Cuerda Inferior Completa (en un solo paso)
+      const bots = c.members.filter(m => m.group === 'bot');
+      if (bots.length > 0) {
+        const botTotalLen = bots.reduce((sum, m) => sum + m.length, 0);
+        seq.push({
+          group: 'bot',
+          segments: bots,
+          x1: bots[0].x1,
+          y1: bots[0].y1,
+          x2: bots[bots.length - 1].x2,
+          y2: bots[bots.length - 1].y2,
+          length: botTotalLen,
+          angleDeg: 0,
+          stepTitle: 'Cuerda Inferior Completa',
+          hudDetail: '1 pza continua',
+          profileName: c.profBot.name,
+          color: '#f59e0b',
+          width: 6
+        });
+      }
+
+      // 2. Cuerda Superior Completa (en un solo paso)
+      const tops = c.members.filter(m => m.group === 'top');
+      if (tops.length > 0) {
+        const topTotalLen = tops.reduce((sum, m) => sum + m.length, 0);
+        const isGable = (c.type === 'gable_pratt' || c.type === 'gable_fink');
+        seq.push({
+          group: 'top',
+          segments: tops,
+          x1: tops[0].x1,
+          y1: tops[0].y1,
+          x2: tops[tops.length - 1].x2,
+          y2: tops[tops.length - 1].y2,
+          length: topTotalLen,
+          angleDeg: c.slopeAngleDeg,
+          stepTitle: 'Cuerda Superior Completa',
+          hudDetail: isGable ? '2 faldones (1 paso)' : '1 pza continua',
+          profileName: c.profTop.name,
+          color: '#fbbf24',
+          width: 6
+        });
+      }
+
+      // 3. Montantes Verticales
+      const verts = c.members.filter(m => m.group === 'vertical');
+      verts.forEach((m, i) => {
+        seq.push({
+          ...m,
+          stepTitle: m.label || `Montante V${i + 1}`,
+          hudDetail: `Áng: ${m.angleDeg.toFixed(1)}°`,
+          profileName: c.profWeb.name,
+          color: '#38bdf8',
+          width: 3.5
+        });
+      });
+
+      // 4. Diagonales de Celosía
+      const diags = c.members.filter(m => m.group === 'diagonal');
+      diags.forEach((m, i) => {
+        seq.push({
+          ...m,
+          stepTitle: m.label || `Diagonal D${i + 1}`,
+          hudDetail: `Áng: ${m.angleDeg.toFixed(1)}°`,
+          profileName: c.profWeb.name,
+          color: '#0284c7',
+          width: 3.5
+        });
+      });
+
+      asmSequence = seq;
+      const slider = document.getElementById('asm-slider');
+      if (slider) {
+        slider.max = String(seq.length);
+        if (asmStep > seq.length) asmStep = seq.length;
+        slider.value = String(asmStep);
+      }
+      renderAssemblyCanvas();
+      updateAssemblyHUD();
+    }
+
+    function updateAssemblyHUD() {
+      const total = asmSequence.length;
+      const badge = document.getElementById('asm-step-badge');
+      const pctEl = document.getElementById('asm-pct');
+      const infoEl = document.getElementById('asm-current-info');
+      const slider = document.getElementById('asm-slider');
+
+      if (!badge) return;
+      badge.textContent = `Pieza ${asmStep} / ${total}`;
+      const pct = total > 0 ? Math.round((asmStep / total) * 100) : 0;
+      pctEl.textContent = `${pct}%`;
+      if (slider) slider.value = String(asmStep);
+
+      if (asmStep === 0) {
+        infoEl.textContent = 'Listo para iniciar secuencia de armado.';
+      } else if (asmStep <= total) {
+        const piece = asmSequence[asmStep - 1];
+        infoEl.textContent = `${piece.stepTitle} | Corte: ${piece.length.toFixed(3)} m | ${piece.hudDetail || `Áng: ${piece.angleDeg.toFixed(1)}°`}`;
+      }
+    }
+
+    function renderAssemblyCanvas() {
+      const canvas = document.getElementById('assembly-canvas');
+      const c = currentCalc;
+      if (!canvas || !c) return;
+
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      const padLeft = 75, padRight = 75, padTop = 48, padBottom = 60;
+      const drawW = W - padLeft - padRight;
+      const drawH = H - padTop - padBottom;
+      const maxH = Math.max(c.h, c.h1, 0.2);
+
+      const scaleX = drawW / c.L;
+      const scaleY = Math.min(drawH / maxH, scaleX * 2.4);
+      const baseY = H - padBottom;
+      const startX = padLeft + (drawW - c.L * scaleX) / 2;
+
+      const toX = (x) => startX + x * scaleX;
+      const toY = (y) => baseY - y * scaleY;
+
+      // 1. Silueta guía punteada (toda la cercha como referencia de mesa de armado)
+      ctx.save();
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([5, 5]);
+      asmSequence.forEach(m => {
+        const segs = m.segments || [m];
+        segs.forEach(s => {
+          ctx.beginPath();
+          ctx.moveTo(toX(s.x1), toY(s.y1));
+          ctx.lineTo(toX(s.x2), toY(s.y2));
+          ctx.stroke();
+        });
+      });
+      ctx.restore();
+
+      // 2. Línea de contraflecha (curva verde punteada)
+      const midX = toX(c.L / 2);
+      const camberPx = Math.min(18, Math.max(5, (c.camberCm / 100) * scaleY * 2.5));
+      ctx.save();
+      ctx.strokeStyle = 'rgba(52, 211, 153, 0.55)';
+      ctx.lineWidth = 1.3;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(toX(0), baseY);
+      ctx.quadraticCurveTo(midX, baseY - camberPx * 2, toX(c.L), baseY);
+      ctx.stroke();
+      ctx.restore();
+
+      // 3. Dibujar piezas colocadas hasta asmStep
+      for (let i = 0; i < asmStep && i < asmSequence.length; i++) {
+        const m = asmSequence[i];
+        const isCurrent = (i === asmStep - 1);
+        const prog = isCurrent ? asmAnimProgress : 1;
+        const segs = m.segments || [m];
+
+        // Efecto de descenso/colocación desde arriba para la pieza actual
+        const liftY = isCurrent ? (1 - prog) * -32 : 0;
+        const alpha = isCurrent ? Math.min(1, 0.35 + prog * 0.65) : 1;
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = isCurrent ? '#22c55e' : m.color;
+        ctx.lineWidth = isCurrent ? m.width + 2.5 : m.width;
+
+        if (isCurrent) {
+          ctx.shadowColor = '#22c55e';
+          ctx.shadowBlur = 12;
+        }
+
+        ctx.beginPath();
+        segs.forEach((s, idx) => {
+          const sx1 = toX(s.x1), sy1 = toY(s.y1) + liftY;
+          const sx2 = toX(s.x2), sy2 = toY(s.y2) + liftY;
+          if (idx === 0) {
+            ctx.moveTo(sx1, sy1);
+          } else {
+            ctx.lineTo(sx1, sy1);
+          }
+          ctx.lineTo(sx2, sy2);
+        });
+        ctx.stroke();
+        ctx.restore();
+
+        // Puntos de soldadura en extremos para piezas ya asentadas
+        if (!isCurrent || prog > 0.9) {
+          const pts = m.segments
+            ? [ [toX(segs[0].x1), toY(segs[0].y1)], [toX(segs[segs.length - 1].x2), toY(segs[segs.length - 1].y2)] ]
+            : [ [toX(m.x1), toY(m.y1)], [toX(m.x2), toY(m.y2)] ];
+
+          ctx.fillStyle = '#0f172a';
+          ctx.strokeStyle = isCurrent ? '#4ade80' : '#fbbf24';
+          ctx.lineWidth = 1.5;
+          pts.forEach(([px, py]) => {
+            ctx.beginPath();
+            ctx.arc(px, py, 3, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          });
+        }
+      }
+
+      // 4. Apoyos base (referencia fija)
+      const lx = toX(0), rx = toX(c.L);
+      ctx.save();
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(lx, baseY + 2);
+      ctx.lineTo(lx - 9, baseY + 15);
+      ctx.lineTo(lx + 9, baseY + 15);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(rx, baseY + 2);
+      ctx.lineTo(rx - 9, baseY + 15);
+      ctx.lineTo(rx + 9, baseY + 15);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.restore();
+
+      // 5. Etiquetas HUD en el Canvas
+      ctx.save();
+      ctx.font = 'bold 11px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillText(`SECUENCIA DE TALLER | L = ${c.L.toFixed(2)} m | h = ${c.h.toFixed(2)} m | Contraflecha: +${c.camberCm.toFixed(1)} cm`, 14, 22);
+
+      if (asmStep > 0 && asmStep <= asmSequence.length) {
+        const cur = asmSequence[asmStep - 1];
+        ctx.fillStyle = '#4ade80';
+        ctx.font = 'bold 11px "JetBrains Mono", monospace';
+        const angOrDetail = cur.segments ? `(${cur.angleDeg.toFixed(1)}°)` : `(${cur.angleDeg.toFixed(1)}°)`;
+        ctx.fillText(`▶ ${cur.stepTitle} — ${cur.length.toFixed(3)} m ${angOrDetail}`, 14, H - 16);
+      } else {
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillText('Presiona "▶ Armar Cercha" para visualizar la colocación de cada pieza.', 14, H - 16);
+      }
+      ctx.restore();
+    }
+
+    function animateCurrentPiece() {
+      if (asmRafId) cancelAnimationFrame(asmRafId);
+      asmAnimProgress = 0;
+      const duration = 260;
+      const start = performance.now();
+
+      function tick(now) {
+        const t = Math.min(1, (now - start) / duration);
+        // ease-out cubic
+        asmAnimProgress = 1 - Math.pow(1 - t, 3);
+        renderAssemblyCanvas();
+        if (t < 1) {
+          asmRafId = requestAnimationFrame(tick);
+        }
+      }
+      asmRafId = requestAnimationFrame(tick);
+    }
+
+    function asmStopPlay() {
+      asmPlaying = false;
+      if (asmTimer) { clearInterval(asmTimer); asmTimer = null; }
+      const btn = document.getElementById('asm-play-btn');
+      if (btn) btn.textContent = '▶ Armar Cercha';
+    }
+
+    function asmTogglePlay() {
+      if (asmPlaying) {
+        asmStopPlay();
+        return;
+      }
+      if (asmStep >= asmSequence.length) {
+        asmStep = 0;
+      }
+      asmPlaying = true;
+      const btn = document.getElementById('asm-play-btn');
+      if (btn) btn.textContent = '⏸ Pausar';
+      const delay = parseInt(document.getElementById('asm-speed').value, 10) || 650;
+
+      const advance = () => {
+        if (asmStep < asmSequence.length) {
+          asmStep++;
+          updateAssemblyHUD();
+          animateCurrentPiece();
+        } else {
+          asmStopPlay();
+        }
+      };
+
+      advance();
+      asmTimer = setInterval(advance, delay);
+    }
+
+    function updateAssemblySpeed() {
+      if (asmPlaying) {
+        asmStopPlay();
+        asmTogglePlay();
+      }
+    }
+
+    function asmReset() {
+      asmStopPlay();
+      asmStep = 0;
+      asmAnimProgress = 1;
+      updateAssemblyHUD();
+      renderAssemblyCanvas();
+    }
+
+    function asmNext() {
+      asmStopPlay();
+      if (asmStep < asmSequence.length) {
+        asmStep++;
+        updateAssemblyHUD();
+        animateCurrentPiece();
+      }
+    }
+
+    function asmPrev() {
+      asmStopPlay();
+      if (asmStep > 0) {
+        asmStep--;
+        asmAnimProgress = 1;
+        updateAssemblyHUD();
+        renderAssemblyCanvas();
+      }
+    }
+
+    function asmComplete() {
+      asmStopPlay();
+      asmStep = asmSequence.length;
+      asmAnimProgress = 1;
+      updateAssemblyHUD();
+      renderAssemblyCanvas();
+    }
+
+    function onAssemblySlider(val) {
+      asmStopPlay();
+      asmStep = parseInt(val, 10) || 0;
+      asmAnimProgress = 1;
+      updateAssemblyHUD();
+      renderAssemblyCanvas();
     }
 
     // Arranque de la aplicación
